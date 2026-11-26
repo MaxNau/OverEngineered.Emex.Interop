@@ -1,5 +1,19 @@
 name: Build
-description: Configure and build the library and native test targets
+description: Configure and build the library
+
+inputs:
+  build-type:
+    description: CMake build configuration
+    required: true
+    default: Release
+
+  c-compiler:
+    description: C compiler
+    required: true
+
+  cpp-compiler:
+    description: C++ compiler
+    required: true
 
 runs:
   using: composite
@@ -9,8 +23,11 @@ runs:
       run: |
         cmake -S . -B build \
           -DBUILD_TESTING=ON \
-          -DCMAKE_BUILD_TYPE=Release
+          -DCMAKE_BUILD_TYPE=${{ inputs.build-type }} \
+          -DCMAKE_C_COMPILER=${{ inputs.c-compiler }} \
+          -DCMAKE_CXX_COMPILER=${{ inputs.cpp-compiler }}
 
     - name: Build
       shell: bash
-      run: cmake --build build --config Release --parallel
+      run: |
+        cmake --build build --config ${{ inputs.build-type }} --parallel
