@@ -1,0 +1,55 @@
+{
+  "$schema": "https://cmake.org/cmake/help/v4.3/manual/cmake-presets.7.json",
+  "version": 9,
+  "cmakeMinimumRequired": {
+    "major": 4,
+    "minor": 3,
+    "patch": 1
+  },
+  "configurePresets": [
+    {
+      "name": "default",
+      "binaryDir": "${sourceDir}/artifacts/build",
+      "cacheVariables": {
+        "BUILD_TESTING": "ON"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "native",
+      "configurePreset": "default",
+      "configuration": "Release",
+      "targets": [
+        "emex_interop_string_c_test",
+        "emex_interop_string_cpp_test"
+      ]
+    },
+    {
+      "name": "package-smoke",
+      "configurePreset": "default",
+      "configuration": "Release",
+      "targets": [
+        "package_smoke_test"
+      ]
+    },
+    {
+      "name": "package",
+      "configurePreset": "default",
+      "configuration": "Release",
+      "targets": [
+        "prepare_native_package"
+      ]
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "native",
+      "configurePreset": "default",
+      "configuration": "Release",
+      "output": {
+        "outputOnFailure": true
+      }
+    }
+  ]
+}

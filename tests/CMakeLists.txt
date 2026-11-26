@@ -23,7 +23,8 @@ add_executable(emex_interop_string_c_test
 )
 
 target_link_libraries(emex_interop_string_c_test
-    PRIVATE OverEngineered::Emex::Interop
+    PRIVATE
+        OverEngineered::Emex::Interop
 )
 
 set_target_properties(emex_interop_string_c_test PROPERTIES
@@ -38,7 +39,8 @@ add_executable(emex_interop_string_cpp_test
 )
 
 target_link_libraries(emex_interop_string_cpp_test
-    PRIVATE OverEngineered::Emex::Interop
+    PRIVATE
+        OverEngineered::Emex::Interop
 )
 
 set_target_properties(emex_interop_string_cpp_test PROPERTIES
@@ -53,7 +55,7 @@ set_target_properties(
     emex_interop_string_cpp_test
     PROPERTIES
         RUNTIME_OUTPUT_DIRECTORY
-            "${PROJECT_SOURCE_DIR}/artifacts/native/$<CONFIG>"
+            "${CMAKE_CURRENT_BINARY_DIR}/artifacts/native/$<CONFIG>"
 )
 
 # Register tests
