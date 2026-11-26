@@ -27,6 +27,11 @@ target_include_directories(overengineered_emex_interop
 if(
     CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR
     AND BUILD_TESTING
+    AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/CMakeLists.txt"
 )
     add_subdirectory(tests)
+endif()
+
+if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+    include("${CMAKE_CURRENT_LIST_DIR}/cmake/DevelopmentTargets.cmake")
 endif()
