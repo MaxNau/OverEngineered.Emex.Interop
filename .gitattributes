@@ -1,0 +1,21 @@
+# Automatically detect text files and normalize line endings.
+* text=auto eol=lf
+
+# Binary files.
+*.7z binary
+*.a binary
+*.dll binary
+*.dylib binary
+*.exe binary
+*.gif binary
+*.ico binary
+*.jpeg binary
+*.jpg binary
+*.lib binary
+*.o binary
+*.obj binary
+*.pdf binary
+*.pdb binary
+*.png binary
+*.so binary
+*.zip binary

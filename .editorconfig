@@ -1,0 +1,30 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+indent_size = 4
+tab_width = 4
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+# JSON
+[*.{json,jsonc}]
+indent_size = 2
+
+# .NET project and MSBuild files
+[*.{csproj,props,targets,proj,slnx}]
+indent_size = 2
+
+# XML and XML-based configuration
+[*.{xml,config,resx,nuspec}]
+indent_size = 2
+
+# YAML
+[*.{yml,yaml}]
+indent_size = 2
+
+# Markdown
+[*.md]
+trim_trailing_whitespace = false
