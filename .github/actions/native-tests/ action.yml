@@ -1,0 +1,12 @@
+name: Native Tests
+description: Run native tests from the existing build
+
+runs:
+  using: composite
+  steps:
+    - name: Run native tests
+      shell: bash
+      run: |
+        ctest --test-dir build \
+          --build-config Release \
+          --output-on-failure

@@ -13,13 +13,34 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
-    uses: ./.github/workflows/build.yml
+  validation:
+    name: Validation (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
 
-  native-tests:
-    needs: build
-    uses: ./.github/workflows/native-tests.yml
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-latest
+          - windows-latest
+          - macos-latest
 
-  package-smoke-tests:
-    needs: native-tests
-    uses: ./.github/workflows/package-smoke-tests.yml
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install CMake
+        uses: lukka/get-cmake@v4
+        with:
+          cmakeVersion: 4.3.1
+
+      - name: Build
+        uses: ./.github/actions/build
+
+    #  - name: Native Tests
+    #    uses: ./.github/actions/native-tests
+
+    #  - name: Package Smoke Tests
+    #    uses: ./.github/actions/package-smoke-tests

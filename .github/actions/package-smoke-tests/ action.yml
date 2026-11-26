@@ -1,0 +1,13 @@
+name: Package Smoke Tests
+description: Build and run package consumer tests
+
+runs:
+  using: composite
+  steps:
+    - name: Build and run package smoke tests
+      shell: bash
+      run: |
+        cmake --build build \
+          --target package_smoke_test \
+          --config Release \
+          --parallel
