@@ -1,0 +1,25 @@
+name: Main
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    uses: ./.github/workflows/build.yml
+
+  native-tests:
+    needs: build
+    uses: ./.github/workflows/native-tests.yml
+
+  package-smoke-tests:
+    needs: native-tests
+    uses: ./.github/workflows/package-smoke-tests.yml

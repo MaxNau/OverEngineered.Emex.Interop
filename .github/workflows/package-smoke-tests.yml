@@ -1,0 +1,14 @@
+name: Package Smoke Tests
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  package-smoke-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Placeholder
+        run: echo "Package smoke tests workflow not implemented yet"
