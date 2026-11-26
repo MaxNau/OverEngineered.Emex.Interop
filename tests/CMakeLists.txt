@@ -1,3 +1,22 @@
+
+include(ExternalProject)
+
+# Prepare the distributable package before configuring the consumer.
+set(EMEX_PACKAGE_DIR "${CMAKE_CURRENT_BINARY_DIR}/artifacts/package")
+
+execute_process(
+    COMMAND
+        "${CMAKE_COMMAND}"
+        "-DEMEX_SOURCE_DIR=${PROJECT_SOURCE_DIR}"
+        "-DEMEX_PACKAGE_DIR=${EMEX_PACKAGE_DIR}"
+        -P "${PROJECT_SOURCE_DIR}/cmake/Package.cmake"
+    RESULT_VARIABLE PACKAGE_RESULT
+)
+
+if(NOT PACKAGE_RESULT EQUAL 0)
+    message(FATAL_ERROR "Failed to prepare the package smoke-test input.")
+endif()
+
 # C11 test
 add_executable(emex_interop_string_c_test
     native/string_c_test.c
@@ -46,4 +65,17 @@ add_test(
 add_test(
     NAME emex_interop_string_cpp_test
     COMMAND $<TARGET_FILE:emex_interop_string_cpp_test>
+)
+
+# Package consumer smoke tests
+ExternalProject_Add(package_smoke_test
+    SOURCE_DIR "${CMAKE_CURRENT_LIST_DIR}/native/package"
+    BINARY_DIR "${CMAKE_CURRENT_BINARY_DIR}/package-smoke-test"
+
+    CMAKE_GENERATOR "${CMAKE_GENERATOR}"
+
+    CMAKE_ARGS
+        "-DEMEX_PACKAGE_DIR=${EMEX_PACKAGE_DIR}"
+
+    INSTALL_COMMAND ""
 )
