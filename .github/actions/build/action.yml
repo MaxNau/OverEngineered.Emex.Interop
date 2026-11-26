@@ -23,7 +23,6 @@ runs:
       run: |
         cmake -S . -B build \
           -DBUILD_TESTING=ON \
-          -DCMAKE_BUILD_TYPE=${{ inputs.build-type }} \
           -DCMAKE_C_COMPILER=${{ inputs.c-compiler }} \
           -DCMAKE_CXX_COMPILER=${{ inputs.cpp-compiler }}
 
