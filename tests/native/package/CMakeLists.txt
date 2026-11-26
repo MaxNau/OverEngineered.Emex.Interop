@@ -4,6 +4,8 @@ project(EmexInteropPackageSmokeTest
     LANGUAGES C CXX
 )
 
+include(CTest)
+
 include(FetchContent)
 
 if(NOT DEFINED EMEX_PACKAGE_DIR)
@@ -17,7 +19,9 @@ FetchContent_Declare(
 
 FetchContent_MakeAvailable(EmexInterop)
 
-add_executable(package_smoke_test_c main.c)
+add_executable(package_smoke_test_c
+    main.c
+)
 
 target_link_libraries(
     package_smoke_test_c
@@ -28,9 +32,12 @@ target_link_libraries(
 set_target_properties(package_smoke_test_c PROPERTIES
     C_STANDARD 11
     C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
 )
 
-add_executable(package_smoke_test_cpp main.cpp)
+add_executable(package_smoke_test_cpp
+    main.cpp
+)
 
 target_link_libraries(
     package_smoke_test_cpp
@@ -41,4 +48,17 @@ target_link_libraries(
 set_target_properties(package_smoke_test_cpp PROPERTIES
     CXX_STANDARD 23
     CXX_STANDARD_REQUIRED ON
+    CXX_EXTENSIONS OFF
 )
+
+if(BUILD_TESTING)
+    add_test(
+        NAME package_smoke_test_c
+        COMMAND package_smoke_test_c
+    )
+
+    add_test(
+        NAME package_smoke_test_cpp
+        COMMAND package_smoke_test_cpp
+    )
+endif()

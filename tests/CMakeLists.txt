@@ -69,6 +69,8 @@ add_test(
 
 # Package consumer smoke tests
 ExternalProject_Add(package_smoke_test
+    EXCLUDE_FROM_ALL
+
     SOURCE_DIR "${CMAKE_CURRENT_LIST_DIR}/native/package"
     BINARY_DIR "${CMAKE_CURRENT_BINARY_DIR}/package-smoke-test"
 
@@ -78,4 +80,9 @@ ExternalProject_Add(package_smoke_test
         "-DEMEX_PACKAGE_DIR=${EMEX_PACKAGE_DIR}"
 
     INSTALL_COMMAND ""
+
+    TEST_COMMAND
+        "${CMAKE_CTEST_COMMAND}"
+        --output-on-failure
+        -C "$<CONFIG>"
 )
