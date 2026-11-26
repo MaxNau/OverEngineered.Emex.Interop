@@ -2,6 +2,10 @@ cmake_minimum_required(VERSION 4.3.1)
 
 include(ExternalProject)
 
+if(POLICY CMP0225)
+    cmake_policy(SET CMP0225 NEW)
+endif()
+
 # Prepare the distributable package before configuring the consumer.
 set(EMEX_PACKAGE_DIR "${CMAKE_CURRENT_BINARY_DIR}/artifacts/package")
 
