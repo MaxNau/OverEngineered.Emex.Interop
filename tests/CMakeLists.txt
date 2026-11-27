@@ -7,7 +7,9 @@ if(POLICY CMP0225)
 endif()
 
 # Prepare the distributable package before configuring the consumer.
-set(EMEX_PACKAGE_DIR "${CMAKE_CURRENT_BINARY_DIR}/artifacts/package")
+set(EMEX_PACKAGE_DIR
+    "${CMAKE_CURRENT_BINARY_DIR}/artifacts/package"
+)
 
 execute_process(
     COMMAND
@@ -22,7 +24,7 @@ if(NOT PACKAGE_RESULT EQUAL 0)
     message(FATAL_ERROR "Failed to prepare the package smoke-test input.")
 endif()
 
-# C11 test
+# Native C11 test
 add_executable(emex_interop_string_c_test
     native/string_c_test.c
 )
@@ -38,7 +40,7 @@ set_target_properties(emex_interop_string_c_test PROPERTIES
     C_EXTENSIONS OFF
 )
 
-# C++23 test
+# Native C++23 test
 add_executable(emex_interop_string_cpp_test
     native/string_cpp_test.cpp
 )
@@ -63,7 +65,7 @@ set_target_properties(
             "${CMAKE_CURRENT_BINARY_DIR}/artifacts/native/$<CONFIG>"
 )
 
-# Register tests
+# Register native tests
 add_test(
     NAME emex_interop_string_c_test
     COMMAND $<TARGET_FILE:emex_interop_string_c_test>
@@ -74,8 +76,9 @@ add_test(
     COMMAND $<TARGET_FILE:emex_interop_string_cpp_test>
 )
 
-# Package consumer smoke tests
-ExternalProject_Add(package_smoke_test
+# Configure and build the packaged consumer.
+# Test execution is handled separately.
+ExternalProject_Add(package_smoke_test_build
     EXCLUDE_FROM_ALL
 
     SOURCE_DIR "${CMAKE_CURRENT_LIST_DIR}/native/package"
@@ -87,9 +90,43 @@ ExternalProject_Add(package_smoke_test
         "-DEMEX_PACKAGE_DIR=${EMEX_PACKAGE_DIR}"
 
     INSTALL_COMMAND ""
-
-    TEST_COMMAND
-        "${CMAKE_CTEST_COMMAND}"
-        --output-on-failure
-        -C "$<CONFIG>"
 )
+
+# Build targets
+add_custom_target(build_native_tests
+    DEPENDS
+        emex_interop_string_c_test
+        emex_interop_string_cpp_test
+)
+
+add_custom_target(build_package_smoke_tests
+    DEPENDS
+        package_smoke_test_build
+)
+
+
+# Test-only targets
+add_custom_target(test_native
+    COMMAND
+        "${CMAKE_CTEST_COMMAND}"
+        --test-dir "${CMAKE_CURRENT_BINARY_DIR}"
+        --build-config "$<CONFIG>"
+        --output-on-failure
+
+    USES_TERMINAL
+    VERBATIM
+)
+
+add_custom_target(test_package_smoke
+    COMMAND
+        "${CMAKE_CTEST_COMMAND}"
+        --test-dir "${CMAKE_CURRENT_BINARY_DIR}/package-smoke-test"
+        --build-config "$<CONFIG>"
+        --output-on-failure
+
+    USES_TERMINAL
+    VERBATIM
+)
+
+# Local orchestration targets
+include("${CMAKE_CURRENT_LIST_DIR}/Local.cmake")
