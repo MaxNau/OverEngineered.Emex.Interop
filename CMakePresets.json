@@ -9,7 +9,6 @@
     {
       "name": "default",
       "displayName": "Debug",
-      "generator": "Ninja",
       "binaryDir": "${sourceDir}/artifacts/build/debug",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
@@ -21,67 +20,87 @@
       "displayName": "Release",
       "inherits": "default",
       "binaryDir": "${sourceDir}/artifacts/build/release",
-      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
     }
   ],
   "buildPresets": [
     {
       "name": "build_package_and_test",
       "configurePreset": "default",
+      "configuration": "Debug",
       "targets": [ "build_package_and_test" ]
     },
     {
       "name": "native",
       "configurePreset": "default",
+      "configuration": "Debug",
       "targets": [ "build_native_tests" ]
     },
     {
       "name": "package-smoke",
       "configurePreset": "default",
+      "configuration": "Debug",
       "targets": [ "build_package_smoke_tests" ]
     },
     {
       "name": "package",
       "configurePreset": "default",
+      "configuration": "Debug",
       "targets": [ "prepare_native_package" ]
     },
     {
       "name": "run-native-tests",
       "configurePreset": "default",
+      "configuration": "Debug",
       "targets": [ "run_native_tests" ]
     },
     {
       "name": "run-package-smoke-tests",
       "configurePreset": "default",
+      "configuration": "Debug",
       "targets": [ "run_package_smoke_tests" ]
     },
     {
       "name": "build",
-      "configurePreset": "default"
+      "configurePreset": "default",
+      "configuration": "Debug"
     },
     {
       "name": "build-release",
-      "configurePreset": "release"
+      "configurePreset": "release",
+      "configuration": "Release"
     },
     {
       "name": "release-run-native-tests",
       "configurePreset": "release",
+      "configuration": "Release",
       "targets": [ "run_native_tests" ]
     },
     {
       "name": "release-run-package-smoke-tests",
       "configurePreset": "release",
+      "configuration": "Release",
       "targets": [ "run_package_smoke_tests" ]
     },
     {
       "name": "release",
       "configurePreset": "release",
+      "configuration": "Release",
       "targets": [ "build_native_tests" ]
     },
     {
       "name": "release-build_package_and_test",
       "configurePreset": "release",
+      "configuration": "Release",
       "targets": [ "build_package_and_test" ]
+    },
+    {
+      "name": "release-package",
+      "configurePreset": "release",
+      "configuration": "Release",
+      "targets": [ "prepare_native_package" ]
     }
   ]
 }

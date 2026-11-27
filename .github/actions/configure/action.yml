@@ -26,14 +26,18 @@ runs:
         CPP_COMPILER: ${{ inputs.cpp-compiler }}
       run: |
         case "$BUILD_TYPE" in
-          Debug) PRESET=default ;;
-          Release) PRESET=release ;;
+          Debug) PRESET=ci-debug ;;
+          Release) PRESET=ci-release ;;
           *)
             echo "Unsupported build type: $BUILD_TYPE"
             exit 1
             ;;
         esac
 
-        cmake --preset "$PRESET" \
-          -DCMAKE_C_COMPILER="$C_COMPILER" \
-          -DCMAKE_CXX_COMPILER="$CPP_COMPILER"
+        if [[ "$RUNNER_OS" == "Windows" ]]; then
+          cmake --preset "$PRESET"
+        else
+          cmake --preset "$PRESET" \
+            -DCMAKE_C_COMPILER="$C_COMPILER" \
+            -DCMAKE_CXX_COMPILER="$CPP_COMPILER"
+        fi
