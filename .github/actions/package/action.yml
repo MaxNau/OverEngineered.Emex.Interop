@@ -1,0 +1,24 @@
+name: Package
+description: Prepare the distributable library package
+
+inputs:
+  build-type:
+    description: CMake build configuration
+    required: true
+    default: Release
+
+runs:
+  using: composite
+  steps:
+    - name: Prepare package
+      shell: bash
+      env:
+        BUILD_TYPE: ${{ inputs.build-type }}
+      run: |
+        case "$BUILD_TYPE" in
+          Debug) PRESET=package ;;
+          Release) PRESET=release-package ;;
+          *) echo "Unsupported build type: $BUILD_TYPE"; exit 1 ;;
+        esac
+
+        cmake --build --preset "$PRESET"
