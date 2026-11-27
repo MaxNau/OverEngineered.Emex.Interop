@@ -1,13 +1,34 @@
 name: Package Smoke Tests
 description: Build and run package consumer tests
 
+inputs:
+  build-type:
+    description: CMake build configuration
+    required: true
+    default: Release
+
 runs:
   using: composite
   steps:
     - name: Build and run package smoke tests
       shell: bash
+      env:
+        BUILD_TYPE: ${{ inputs.build-type }}
       run: |
-        cmake --build build \
-          --target package_smoke_test \
-          --config Release \
+        case "$BUILD_TYPE" in
+          Debug)
+            BUILD_DIR=artifacts/build/debug
+            ;;
+          Release)
+            BUILD_DIR=artifacts/build/release
+            ;;
+          *)
+            echo "Unsupported build type: $BUILD_TYPE"
+            exit 1
+            ;;
+        esac
+
+        cmake --build "$BUILD_DIR" \
+          --config "$BUILD_TYPE" \
+          --target run_package_smoke_tests \
           --parallel
