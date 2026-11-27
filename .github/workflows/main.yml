@@ -61,10 +61,10 @@ jobs:
         with:
           build-type: ${{ matrix.build_type }}
 
-      # - name: Native Tests
-      #   uses: ./.github/actions/native-tests
-      #   with:
-      #     build-type: ${{ matrix.build_type }}
+      - name: Native Tests
+        uses: ./.github/actions/native-tests
+        with:
+          build-type: ${{ matrix.build_type }}
 
       # - name: Package Smoke Tests
       #   uses: ./.github/actions/package-smoke-tests
