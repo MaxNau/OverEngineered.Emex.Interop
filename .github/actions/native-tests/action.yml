@@ -1,12 +1,34 @@
 name: Native Tests
-description: Run native tests from the existing build
+description: Build and run native tests from the existing build
+
+inputs:
+  build-type:
+    description: CMake build configuration
+    required: true
+    default: Release
 
 runs:
   using: composite
   steps:
-    - name: Run native tests
+    - name: Build and run native tests
       shell: bash
+      env:
+        BUILD_TYPE: ${{ inputs.build-type }}
       run: |
-        ctest --test-dir build \
-          --build-config Release \
-          --output-on-failure
+        case "$BUILD_TYPE" in
+          Debug)
+            BUILD_DIR=artifacts/build/debug
+            ;;
+          Release)
+            BUILD_DIR=artifacts/build/release
+            ;;
+          *)
+            echo "Unsupported build type: $BUILD_TYPE"
+            exit 1
+            ;;
+        esac
+
+        cmake --build "$BUILD_DIR" \
+          --config "$BUILD_TYPE" \
+          --target run_native_tests \
+          --parallel
