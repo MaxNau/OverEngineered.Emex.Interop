@@ -26,8 +26,8 @@ runs:
         CPP_COMPILER: ${{ inputs.cpp-compiler }}
       run: |
         case "$BUILD_TYPE" in
-          Debug) PRESET=ci-debug ;;
-          Release) PRESET=ci-release ;;
+          Debug) PRESET=default ;;
+          Release) PRESET=release ;;
           *)
             echo "Unsupported build type: $BUILD_TYPE"
             exit 1
