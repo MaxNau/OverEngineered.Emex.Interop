@@ -1,5 +1,4 @@
 {
-  "$schema": "https://cmake.org/cmake/help/v4.3/manual/cmake-presets.7.json",
   "version": 9,
   "cmakeMinimumRequired": {
     "major": 4,
@@ -9,9 +8,22 @@
   "configurePresets": [
     {
       "name": "default",
-      "binaryDir": "${sourceDir}/artifacts/build",
+      "displayName": "Debug",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/artifacts/build/debug",
       "cacheVariables": {
-        "BUILD_TESTING": "ON"
+        "BUILD_TESTING": "ON",
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
+    },
+    {
+      "name": "release",
+      "displayName": "Release",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/artifacts/build/release",
+      "cacheVariables": {
+        "BUILD_TESTING": "ON",
+        "CMAKE_BUILD_TYPE": "Release"
       }
     }
   ],
@@ -19,7 +31,6 @@
     {
       "name": "native",
       "configurePreset": "default",
-      "configuration": "Release",
       "targets": [
         "emex_interop_string_c_test",
         "emex_interop_string_cpp_test"
@@ -28,25 +39,50 @@
     {
       "name": "package-smoke",
       "configurePreset": "default",
-      "configuration": "Release",
-      "targets": [
-        "package_smoke_test"
-      ]
+      "targets": [ "build_package_smoke_tests" ]
     },
     {
       "name": "package",
       "configurePreset": "default",
-      "configuration": "Release",
-      "targets": [
-        "prepare_native_package"
-      ]
+      "targets": [ "prepare_native_package" ]
+    },
+    {
+      "name": "run-native-tests",
+      "configurePreset": "default",
+      "targets": [ "run_native_tests" ]
+    },
+    {
+      "name": "run-package-smoke-tests",
+      "configurePreset": "default",
+      "targets": [ "run_package_smoke_tests" ]
+    },
+    {
+      "name": "run-tests",
+      "configurePreset": "default",
+      "targets": [ "run_tests" ]
+    },
+    {
+      "name": "release",
+      "configurePreset": "release",
+      "targets": [ "all" ]
+    },
+    {
+      "name": "release-run-tests",
+      "configurePreset": "release",
+      "targets": [ "run_tests" ]
     }
   ],
   "testPresets": [
     {
       "name": "native",
       "configurePreset": "default",
-      "configuration": "Release",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "native-release",
+      "configurePreset": "release",
       "output": {
         "outputOnFailure": true
       }
