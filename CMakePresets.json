@@ -12,29 +12,28 @@
       "generator": "Ninja",
       "binaryDir": "${sourceDir}/artifacts/build/debug",
       "cacheVariables": {
-        "BUILD_TESTING": "ON",
-        "CMAKE_BUILD_TYPE": "Debug"
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_PROJECT_OverEngineered.Emex.Interop_INCLUDE": "${sourceDir}/cmake/orchestrator/Include.cmake"
       }
     },
     {
       "name": "release",
       "displayName": "Release",
-      "generator": "Ninja",
+      "inherits": "default",
       "binaryDir": "${sourceDir}/artifacts/build/release",
-      "cacheVariables": {
-        "BUILD_TESTING": "ON",
-        "CMAKE_BUILD_TYPE": "Release"
-      }
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
     }
   ],
   "buildPresets": [
     {
+      "name": "build_package_and_test",
+      "configurePreset": "default",
+      "targets": [ "build_package_and_test" ]
+    },
+    {
       "name": "native",
       "configurePreset": "default",
-      "targets": [
-        "emex_interop_string_c_test",
-        "emex_interop_string_cpp_test"
-      ]
+      "targets": [ "build_native_tests" ]
     },
     {
       "name": "package-smoke",
@@ -57,35 +56,32 @@
       "targets": [ "run_package_smoke_tests" ]
     },
     {
-      "name": "run-tests",
-      "configurePreset": "default",
-      "targets": [ "run_tests" ]
+      "name": "build",
+      "configurePreset": "default"
+    },
+    {
+      "name": "build-release",
+      "configurePreset": "release"
+    },
+    {
+      "name": "release-run-native-tests",
+      "configurePreset": "release",
+      "targets": [ "run_native_tests" ]
+    },
+    {
+      "name": "release-run-package-smoke-tests",
+      "configurePreset": "release",
+      "targets": [ "run_package_smoke_tests" ]
     },
     {
       "name": "release",
       "configurePreset": "release",
-      "targets": [ "all" ]
+      "targets": [ "build_native_tests" ]
     },
     {
-      "name": "release-run-tests",
+      "name": "release-build_package_and_test",
       "configurePreset": "release",
-      "targets": [ "run_tests" ]
-    }
-  ],
-  "testPresets": [
-    {
-      "name": "native",
-      "configurePreset": "default",
-      "output": {
-        "outputOnFailure": true
-      }
-    },
-    {
-      "name": "native-release",
-      "configurePreset": "release",
-      "output": {
-        "outputOnFailure": true
-      }
+      "targets": [ "build_package_and_test" ]
     }
   ]
 }
