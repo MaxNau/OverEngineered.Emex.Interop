@@ -1,5 +1,3 @@
-name: Main
-
 on:
   push:
     branches: ["main"]
@@ -7,11 +5,11 @@ on:
     paths: &native_paths
       - "include/**"
       - "cmake/**"
-      - "tests/**"
+      - "tests/native/**"
       - "CMakeLists.txt"
       - "CMakePresets.json"
-      - ".github/actions/**"
-      - ".github/workflows/**"
+      - ".github/actions/native/**"
+      - ".github/workflows/native.yml"
 
   pull_request:
     branches: ["main"]
