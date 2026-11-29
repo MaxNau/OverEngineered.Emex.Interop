@@ -1,0 +1,64 @@
+name: Native Validation
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  validation:
+    name: Validation (${{ matrix.os }}, ${{ matrix.c_compiler }})
+    runs-on: ${{ matrix.os }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        build_type: [Release]
+        c_compiler: [gcc, clang, cl]
+        include:
+          - os: windows-latest
+            c_compiler: cl
+            cpp_compiler: cl
+          - os: ubuntu-latest
+            c_compiler: gcc
+            cpp_compiler: g++
+          - os: ubuntu-latest
+            c_compiler: clang
+            cpp_compiler: clang++
+        exclude:
+          - os: windows-latest
+            c_compiler: gcc
+          - os: windows-latest
+            c_compiler: clang
+          - os: ubuntu-latest
+            c_compiler: cl
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Configure
+        uses: ./.github/actions/native/configure
+        with:
+          build-type: ${{ matrix.build_type }}
+          c-compiler: ${{ matrix.c_compiler }}
+          cpp-compiler: ${{ matrix.cpp_compiler }}
+
+      - name: Package
+        uses: ./.github/actions/native/package
+        with:
+          build-type: ${{ matrix.build_type }}
+
+      - name: Native Tests
+        uses: ./.github/actions/native/native-tests
+        with:
+          build-type: ${{ matrix.build_type }}
+
+      - name: Package Smoke Tests
+        uses: ./.github/actions/native/package-smoke-tests
+        with:
+          build-type: ${{ matrix.build_type }}
