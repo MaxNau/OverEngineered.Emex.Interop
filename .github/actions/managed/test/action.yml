@@ -1,0 +1,9 @@
+name: Managed Tests
+description: Run managed tests
+
+runs:
+  using: composite
+  steps:
+    - name: Test
+      shell: bash
+      run: dotnet test OverEngineered.Emex.Interop.slnx --configuration Release --no-build

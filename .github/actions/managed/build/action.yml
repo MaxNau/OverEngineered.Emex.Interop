@@ -1,0 +1,9 @@
+name: Managed Build
+description: Build managed projects
+
+runs:
+  using: composite
+  steps:
+    - name: Build
+      shell: bash
+      run: dotnet build OverEngineered.Emex.Interop.slnx --configuration Release --no-restore

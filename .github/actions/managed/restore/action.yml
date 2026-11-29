@@ -1,0 +1,14 @@
+name: Managed Restore
+description: Setup .NET and restore managed dependencies
+
+runs:
+  using: composite
+  steps:
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: 10.0.x
+
+    - name: Restore
+      shell: bash
+      run: dotnet restore OverEngineered.Emex.Interop.slnx
