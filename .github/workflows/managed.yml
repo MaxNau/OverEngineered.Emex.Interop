@@ -6,8 +6,10 @@ on:
     paths: &managed_paths
       - "src/managed/**"
       - "tests/managed/**"
-      - "Directory.Build.props"
-      - "OverEngineered.Emex.Interop.slnx"
+      - "*.props"
+      - "*.targets"
+      - "*.json"
+      - "*.slnx"
       - ".github/actions/managed/**"
       - ".github/workflows/managed.yml"
 
