@@ -210,7 +210,7 @@ DocProject/Help/html
 # Click-Once directory
 publish/
 
-!*/.github/actions/publish/
+!*/.github/actions/native/publish/
 
 # Publish Web Output
 *.[Pp]ublish.xml
