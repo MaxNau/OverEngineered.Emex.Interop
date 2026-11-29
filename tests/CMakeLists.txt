@@ -15,6 +15,18 @@ add_subdirectory(
     "${CMAKE_CURRENT_BINARY_DIR}/library"
 )
 
+include(FetchContent)
+
+FetchContent_Declare(
+    googletest
+    GIT_REPOSITORY https://github.com/google/googletest.git
+    GIT_TAG v1.18.0
+)
+
+FetchContent_MakeAvailable(googletest)
+
+include(GoogleTest)
+
 # Native C11 test
 add_executable(emex_interop_string_c_test
     native/string_c_test.c
@@ -31,7 +43,7 @@ set_target_properties(emex_interop_string_c_test PROPERTIES
     C_EXTENSIONS OFF
 )
 
-# Native C++23 test
+# Native C++23 tests
 add_executable(emex_interop_string_cpp_test
     native/string_cpp_test.cpp
 )
@@ -39,6 +51,7 @@ add_executable(emex_interop_string_cpp_test
 target_link_libraries(emex_interop_string_cpp_test
     PRIVATE
         OverEngineered::Emex::Interop
+        GTest::gtest_main
 )
 
 set_target_properties(emex_interop_string_cpp_test PROPERTIES
@@ -47,12 +60,10 @@ set_target_properties(emex_interop_string_cpp_test PROPERTIES
     CXX_EXTENSIONS OFF
 )
 
+gtest_discover_tests(emex_interop_string_cpp_test)
+
+# CTest registration
 add_test(
     NAME emex_interop_string_c_test
     COMMAND emex_interop_string_c_test
-)
-
-add_test(
-    NAME emex_interop_string_cpp_test
-    COMMAND emex_interop_string_cpp_test
 )
