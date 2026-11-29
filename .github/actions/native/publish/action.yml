@@ -1,0 +1,55 @@
+name: Publish
+description: Publish the verified package as a GitHub Release
+
+inputs:
+  tag:
+    description: Git tag to publish
+    required: true
+
+  github-token:
+    description: GitHub token with contents write permission
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Download package
+      uses: actions/download-artifact@v8
+      with:
+        name: emex-package
+        path: dist/package
+
+    - name: Create release archive
+      shell: bash
+      env:
+        TAG: ${{ inputs.tag }}
+      run: |
+        set -euo pipefail
+
+        test -f dist/package/CMakeLists.txt
+        test -d dist/package/include
+
+        mkdir -p dist
+
+        ARCHIVE="dist/OverEngineered.Emex.Interop-${TAG}.zip"
+
+        (
+          cd dist/package
+          zip -qr "$GITHUB_WORKSPACE/$ARCHIVE" .
+        )
+
+        sha256sum "$ARCHIVE" > "${ARCHIVE}.sha256"
+
+    - name: Publish GitHub Release
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+        GH_REPO: ${{ github.repository }}
+        TAG: ${{ inputs.tag }}
+      run: |
+        gh release create "$TAG" \
+          "dist/OverEngineered.Emex.Interop-${TAG}.zip" \
+          "dist/OverEngineered.Emex.Interop-${TAG}.zip.sha256" \
+          --verify-tag \
+          --title "OverEngineered.Emex.Interop ${TAG}" \
+          --generate-notes
