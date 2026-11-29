@@ -1,0 +1,11 @@
+<Project>
+  <PropertyGroup>
+    <ManagedArtifactsDirectory>$(MSBuildThisFileDirectory)artifacts/managed/</ManagedArtifactsDirectory>
+
+    <BaseOutputPath>$(ManagedArtifactsDirectory)$(MSBuildProjectName)/bin/</BaseOutputPath>
+
+    <BaseIntermediateOutputPath>$(ManagedArtifactsDirectory)$(MSBuildProjectName)/obj/</BaseIntermediateOutputPath>
+
+    <DefaultItemExcludesInProjectFolder>$(DefaultItemExcludesInProjectFolder);**/bin/**;**/obj/**</DefaultItemExcludesInProjectFolder>
+  </PropertyGroup>
+</Project>
