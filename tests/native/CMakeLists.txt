@@ -29,7 +29,7 @@ include(GoogleTest)
 
 # Native C11 test
 add_executable(emex_interop_string_c_test
-    native/string_c_test.c
+    string_c_test.c
 )
 
 target_link_libraries(emex_interop_string_c_test
@@ -45,7 +45,7 @@ set_target_properties(emex_interop_string_c_test PROPERTIES
 
 # Native C++23 tests
 add_executable(emex_interop_string_cpp_test
-    native/string_cpp_test.cpp
+    string_cpp_test.cpp
 )
 
 target_link_libraries(emex_interop_string_cpp_test
