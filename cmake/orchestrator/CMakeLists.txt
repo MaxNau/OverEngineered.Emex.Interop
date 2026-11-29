@@ -55,7 +55,7 @@ add_custom_target(prepare_native_package
 ExternalProject_Add(build_native_tests
     EXCLUDE_FROM_ALL TRUE
 
-    SOURCE_DIR "${EMEX_ROOT_DIR}/tests"
+    SOURCE_DIR "${EMEX_ROOT_DIR}/tests/native"
     BINARY_DIR "${NATIVE_BINARY_DIR}"
 
     CMAKE_GENERATOR "${CMAKE_GENERATOR}"
