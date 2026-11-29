@@ -29,6 +29,12 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Download package
+        uses: actions/download-artifact@v8
+        with:
+          name: emex-package
+          path: artifacts/package/
+
       - name: Publish
         uses: ./.github/actions/native/publish
         with:
