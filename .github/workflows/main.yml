@@ -4,8 +4,19 @@ on:
   push:
     branches: ["main"]
     tags: ["v*"]
+    paths: &native_paths
+      - "include/**"
+      - "cmake/**"
+      - "tests/**"
+      - "CMakeLists.txt"
+      - "CMakePresets.json"
+      - ".github/actions/**"
+      - ".github/workflows/**"
+
   pull_request:
     branches: ["main"]
+    paths: *native_paths
+
   workflow_dispatch:
 
 permissions:
