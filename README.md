@@ -103,7 +103,7 @@ Create a NuGet package from the repository root:
 dotnet pack src/managed/OverEngineered.Emex.Interop/OverEngineered.Emex.Interop.csproj --configuration Release --output artifacts/nuget
 ```
 
-The package contains the managed assembly and this README. Releases are published to nuget.org from version tags (for example, `v0.1.0`) by the managed release workflow; publishing requires the repository's `NUGET_API_KEY` secret.
+The package contains the managed assembly and this README. Create a version tag to select release workflows: `v0.1.0` runs both native and managed releases, `native-v0.1.0` runs only the native release, and `managed-v0.1.0` runs only the NuGet release. Each publishes version `0.1.0`. NuGet publishing uses Trusted Publishing; configure the NuGet policy for `.github/workflows/managed-release.yml` and add the repository Actions secret `NUGET_USER` with your NuGet.org username.
 
 ### C/C++/C# end-to-end tests
 

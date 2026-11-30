@@ -16,7 +16,17 @@ runs:
       run: |
         set -euo pipefail
 
-        PACKAGE_VERSION="${RELEASE_TAG#v}"
+        case "$RELEASE_TAG" in
+          v*) PACKAGE_VERSION="${RELEASE_TAG#v}" ;;
+          managed-v*) PACKAGE_VERSION="${RELEASE_TAG#managed-v}" ;;
+          *) echo "Unsupported managed release tag: $RELEASE_TAG"; exit 1 ;;
+        esac
+
+        if [[ -z "$PACKAGE_VERSION" ]]; then
+          echo "Release tag must include a package version."
+          exit 1
+        fi
+
         dotnet pack src/managed/OverEngineered.Emex.Interop/OverEngineered.Emex.Interop.csproj \
           --configuration Release \
           --output artifacts/nuget \

@@ -2,7 +2,7 @@ name: Managed Release
 
 on:
   push:
-    tags: ["v*"]
+    tags: ["v*", "managed-v*"]
 
 permissions:
   contents: read

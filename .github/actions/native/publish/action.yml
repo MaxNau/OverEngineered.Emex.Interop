@@ -26,12 +26,23 @@ runs:
       run: |
         set -euo pipefail
 
+        case "$TAG" in
+          v*) VERSION="${TAG#v}" ;;
+          native-v*) VERSION="${TAG#native-v}" ;;
+          *) echo "Unsupported native release tag: $TAG"; exit 1 ;;
+        esac
+
+        if [[ -z "$VERSION" ]]; then
+          echo "Release tag must include a version."
+          exit 1
+        fi
+
         test -f dist/package/CMakeLists.txt
         test -d dist/package/include
 
         mkdir -p dist
 
-        ARCHIVE="dist/OverEngineered.Emex.Interop-${TAG}.zip"
+        ARCHIVE="dist/OverEngineered.Emex.Interop-${VERSION}.zip"
 
         (
           cd dist/package
@@ -47,9 +58,15 @@ runs:
         GH_REPO: ${{ github.repository }}
         TAG: ${{ inputs.tag }}
       run: |
+        case "$TAG" in
+          v*) VERSION="${TAG#v}" ;;
+          native-v*) VERSION="${TAG#native-v}" ;;
+          *) echo "Unsupported native release tag: $TAG"; exit 1 ;;
+        esac
+
         gh release create "$TAG" \
-          "dist/OverEngineered.Emex.Interop-${TAG}.zip" \
-          "dist/OverEngineered.Emex.Interop-${TAG}.zip.sha256" \
+          "dist/OverEngineered.Emex.Interop-${VERSION}.zip" \
+          "dist/OverEngineered.Emex.Interop-${VERSION}.zip.sha256" \
           --verify-tag \
-          --title "OverEngineered.Emex.Interop ${TAG}" \
+          --title "OverEngineered.Emex.Interop ${VERSION}" \
           --generate-notes

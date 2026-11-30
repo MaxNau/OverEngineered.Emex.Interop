@@ -2,7 +2,7 @@ name: Native Release
 
 on:
   push:
-    tags: ["v*"]
+    tags: ["v*", "native-v*"]
 
 permissions:
   contents: read
