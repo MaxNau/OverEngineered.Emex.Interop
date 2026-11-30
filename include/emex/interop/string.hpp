@@ -1,25 +1,28 @@
 #pragma once
 
-#include "string.h"
+#include <emex/interop/string.h>
+
+#include <string>
 #include <string_view>
 
 namespace emex::interop
 {
-    inline emex_utf8_string MakeUtf8String(
+    // Borrows text. The result is valid only while the source
+    // is alive and unchanged.
+    [[nodiscard]] inline emex_utf8_string BorrowUtf8String(
         std::string_view value) noexcept
     {
-        return {
-            value.data(),
-            value.size()
-        };
+        return { value.data(), value.size() };
     }
 
-    inline emex_utf8_string MakeUtf8String(
+    [[nodiscard]] inline emex_utf8_string BorrowUtf8String(
         std::u8string_view value) noexcept
     {
-        return {
-            reinterpret_cast<const char*>(value.data()),
-            value.size()
-        };
+        return { reinterpret_cast<const char*>(value.data()), value.size() };
     }
+
+    // Rejects temporary strings at compile time.
+    template<typename Char, typename Traits, typename Allocator>
+    emex_utf8_string BorrowUtf8String(
+        std::basic_string<Char, Traits, Allocator>&&) = delete;
 }
