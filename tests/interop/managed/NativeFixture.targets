@@ -1,0 +1,15 @@
+<Project>
+  <PropertyGroup>
+    <NativeFixtureBuildDir Condition="'$(NativeFixtureBuildDir)' == ''">$(MSBuildThisFileDirectory)..\..\..\artifacts\interop-test-fixtures</NativeFixtureBuildDir>
+    <NativeFixtureFileName Condition="$([MSBuild]::IsOSPlatform('Windows'))">emex_interop_test_fixtures.dll</NativeFixtureFileName>
+    <NativeFixtureFileName Condition="$([MSBuild]::IsOSPlatform('OSX'))">libemex_interop_test_fixtures.dylib</NativeFixtureFileName>
+    <NativeFixtureFileName Condition="'$(NativeFixtureFileName)' == ''">libemex_interop_test_fixtures.so</NativeFixtureFileName>
+  </PropertyGroup>
+
+  <Target Name="CopyNativeInteropFixture" AfterTargets="Build">
+    <Copy
+      SourceFiles="$(NativeFixtureBuildDir)\bin\$(NativeFixtureFileName)"
+      DestinationFolder="$(TargetDir)"
+      SkipUnchangedFiles="true" />
+  </Target>
+</Project>
