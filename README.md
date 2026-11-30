@@ -1,4 +1,4 @@
-# OverEngineered.Emex.Interop
+<h1><img src="assets/logo/emex_logo.svg" width="40" height="32" alt=""> OverEngineered.Emex.Interop</h1>
 
 A small C/C++ and .NET interop library for representing UTF-8 strings across a native ABI.
 
@@ -58,6 +58,12 @@ target_link_libraries(my_target PRIVATE OverEngineered::Emex::Interop)
 
 ## .NET usage
 
+Install the managed library from NuGet:
+
+```sh
+dotnet add package OverEngineered.Emex.Interop
+```
+
 `NativeUtf8String` mirrors the pointer-and-length layout and provides `Length`, `AsSpan()`, and `GetString()`. `GetString()` copies and decodes the bytes; `AsSpan()` reads the native memory without copying. Both require the native storage to remain valid for the duration of the read. The default value represents an absent string, and invalid UTF-8 is decoded using .NET's replacement-character behavior.
 
 The type is an ABI value, not an owner. A native binding may marshal an `emex_utf8_string` field into `NativeUtf8String`, but must not retain or read it after the native owner invalidates the memory.
@@ -88,6 +94,16 @@ The native test suite includes C and C++ checks for ABI layout, byte lengths, em
 dotnet restore OverEngineered.Emex.Interop.slnx
 dotnet test tests/managed/OverEngineered.Emex.Interop.Tests/OverEngineered.Emex.Interop.Tests.csproj --configuration Release
 ```
+
+### Package the managed library
+
+Create a NuGet package from the repository root:
+
+```sh
+dotnet pack src/managed/OverEngineered.Emex.Interop/OverEngineered.Emex.Interop.csproj --configuration Release --output artifacts/nuget
+```
+
+The package contains the managed assembly and this README. Releases are published to nuget.org from version tags (for example, `v0.1.0`) by the managed release workflow; publishing requires the repository's `NUGET_API_KEY` secret.
 
 ### C/C++/C# end-to-end tests
 
