@@ -5,6 +5,22 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <PackageId>OverEngineered.Emex.Interop</PackageId>
+    <Version>0.1.0</Version>
+    <Authors>MaxNau</Authors>
+    <Description>.NET library for interoperating with native C and C++ code.</Description>
+    <PackageTags>interop;native;c;c++;dotnet</PackageTags>
+    <PackageProjectUrl>https://github.com/MaxNau/OverEngineered.Emex.Interop</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/MaxNau/OverEngineered.Emex.Interop</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>emex_logo.png</PackageIcon>
   </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="..\..\..\README.md" Pack="true" PackagePath="\" />
+    <None Include="..\..\..\assets\logo\emex_logo.png" Pack="true" PackagePath="\" />
+    <None Include="..\..\..\assets\logo\emex_logo.svg" Pack="true" PackagePath="assets\logo\" />
+  </ItemGroup>
 
 </Project>

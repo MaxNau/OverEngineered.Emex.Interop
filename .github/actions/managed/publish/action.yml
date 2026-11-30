@@ -1,0 +1,40 @@
+name: Publish NuGet Package
+description: Pack and publish the managed library to nuget.org
+
+inputs:
+  nuget-user:
+    description: NuGet.org username associated with the trusted publishing policy
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Pack NuGet package
+      shell: bash
+      env:
+        RELEASE_TAG: ${{ github.ref_name }}
+      run: |
+        set -euo pipefail
+
+        PACKAGE_VERSION="${RELEASE_TAG#v}"
+        dotnet pack src/managed/OverEngineered.Emex.Interop/OverEngineered.Emex.Interop.csproj \
+          --configuration Release \
+          --output artifacts/nuget \
+          -p:PackageVersion="$PACKAGE_VERSION"
+
+    - name: NuGet login (OIDC to temporary API key)
+      uses: NuGet/login@v1
+      id: nuget-login
+      with:
+        user: ${{ inputs.nuget-user }}
+
+    - name: Push NuGet package
+      shell: bash
+      env:
+        NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
+      run: |
+        set -euo pipefail
+
+        dotnet nuget push artifacts/nuget/*.nupkg \
+          --api-key "$NUGET_API_KEY" \
+          --source https://api.nuget.org/v3/index.json
