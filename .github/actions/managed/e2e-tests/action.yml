@@ -1,0 +1,17 @@
+name: Managed E2E Tests
+description: Build the native interop fixture and run managed end-to-end tests
+
+runs:
+  using: composite
+  steps:
+    - name: Configure native interop fixture
+      shell: bash
+      run: cmake -S tests/interop -B artifacts/interop-test-fixtures -DCMAKE_BUILD_TYPE=Release
+
+    - name: Build native interop fixture
+      shell: bash
+      run: cmake --build artifacts/interop-test-fixtures --config Release
+
+    - name: Run managed interop E2E tests
+      shell: bash
+      run: dotnet test tests/interop/managed/OverEngineered.Emex.Interop.E2E.Tests.csproj --configuration Release

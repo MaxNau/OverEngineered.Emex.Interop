@@ -4,6 +4,6 @@ description: Build managed projects
 runs:
   using: composite
   steps:
-    - name: Build
+    - name: Build managed unit tests
       shell: bash
-      run: dotnet build OverEngineered.Emex.Interop.slnx --configuration Release --no-restore
+      run: dotnet build tests/managed/OverEngineered.Emex.Interop.Tests/OverEngineered.Emex.Interop.Tests.csproj --configuration Release --no-restore

@@ -6,6 +6,7 @@ on:
     paths: &managed_paths
       - "src/managed/**"
       - "tests/managed/**"
+      - "tests/interop/**"
       - "*.props"
       - "*.targets"
       - "*.json"
@@ -43,3 +44,6 @@ jobs:
 
       - name: Test
         uses: ./.github/actions/managed/test
+
+      - name: Managed E2E Tests
+        uses: ./.github/actions/managed/e2e-tests
