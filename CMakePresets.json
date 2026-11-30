@@ -39,6 +39,12 @@
       "targets": [ "build_native_tests" ]
     },
     {
+      "name": "interop-fixture",
+      "configurePreset": "default",
+      "configuration": "Debug",
+      "targets": [ "build_interop_test_fixtures" ]
+    },
+    {
       "name": "package-smoke",
       "configurePreset": "default",
       "configuration": "Debug",
@@ -89,6 +95,12 @@
       "configurePreset": "release",
       "configuration": "Release",
       "targets": [ "build_native_tests" ]
+    },
+    {
+      "name": "release-interop-fixture",
+      "configurePreset": "release",
+      "configuration": "Release",
+      "targets": [ "build_interop_test_fixtures" ]
     },
     {
       "name": "release-build_package_and_test",

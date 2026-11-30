@@ -19,6 +19,7 @@ get_filename_component(
 set(EMEX_PACKAGE_DIR "${PROJECT_BINARY_DIR}/package")
 set(NATIVE_BINARY_DIR "${PROJECT_BINARY_DIR}/native")
 set(SMOKE_BINARY_DIR "${PROJECT_BINARY_DIR}/package-smoke-test")
+set(INTEROP_FIXTURE_BINARY_DIR "${PROJECT_BINARY_DIR}/interop-test-fixtures")
 
 # Common arguments
 
@@ -82,6 +83,24 @@ add_custom_target(run_native_tests
 
 add_dependencies(run_native_tests build_native_tests)
 
+# Managed interop test fixture
+
+ExternalProject_Add(build_interop_test_fixtures
+    EXCLUDE_FROM_ALL TRUE
+
+    SOURCE_DIR "${EMEX_ROOT_DIR}/tests/interop"
+    BINARY_DIR "${INTEROP_FIXTURE_BINARY_DIR}"
+
+    CMAKE_GENERATOR "${CMAKE_GENERATOR}"
+
+    CMAKE_ARGS
+        ${EMEX_COMMON_ARGS}
+
+    BUILD_ALWAYS TRUE
+
+    INSTALL_COMMAND ""
+)
+
 # Package smoke tests
 
 ExternalProject_Add(build_package_smoke_tests
@@ -123,4 +142,5 @@ add_dependencies(
     build_package_and_test
     run_native_tests
     run_package_smoke_tests
+    build_interop_test_fixtures
 )
