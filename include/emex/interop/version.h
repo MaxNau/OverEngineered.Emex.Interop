@@ -3,7 +3,7 @@
 
 #define EMEX_INTEROP_VERSION_MAJOR 0
 #define EMEX_INTEROP_VERSION_MINOR 1
-#define EMEX_INTEROP_VERSION_PATCH 0
+#define EMEX_INTEROP_VERSION_PATCH 1
 
 #define EMEX_INTEROP_MAKE_VERSION(major, minor, patch) (((major) * 1000000u) + ((minor) * 1000u) + (patch))
 
