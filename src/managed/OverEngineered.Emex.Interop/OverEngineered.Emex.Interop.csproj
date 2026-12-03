@@ -6,7 +6,6 @@
     <Nullable>enable</Nullable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <PackageId>OverEngineered.Emex.Interop</PackageId>
-    <Version>0.1.0</Version>
     <Authors>MaxNau</Authors>
     <Description>.NET library for interoperating with native C and C++ code.</Description>
     <PackageTags>interop;native;c;c++;dotnet</PackageTags>

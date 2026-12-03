@@ -27,6 +27,12 @@ runs:
           exit 1
         fi
 
+        SOURCE_VERSION="$(tr -d '\r\n' < VERSION)"
+        if [[ "$PACKAGE_VERSION" != "$SOURCE_VERSION" ]]; then
+          echo "Release tag version ($PACKAGE_VERSION) does not match VERSION ($SOURCE_VERSION)."
+          exit 1
+        fi
+
         dotnet pack src/managed/OverEngineered.Emex.Interop/OverEngineered.Emex.Interop.csproj \
           --configuration Release \
           --output artifacts/nuget \

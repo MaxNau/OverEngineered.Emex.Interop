@@ -46,6 +46,7 @@ include("${CMAKE_CURRENT_LIST_DIR}/Packaging.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/NativeTests.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/InteropFixtures.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/PackageSmokeTests.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/CppPackageSmokeTests.cmake")
 
 # Build, package and test everything
 
@@ -55,5 +56,6 @@ add_dependencies(
     build_package_and_test
     run_native_tests
     run_package_smoke_tests
+    run_cpp_package_smoke_tests
     build_interop_test_fixtures
 )

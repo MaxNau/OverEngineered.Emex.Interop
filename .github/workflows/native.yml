@@ -5,6 +5,7 @@ on:
     branches: ["main"]
     paths: &native_paths
       - "include/**"
+      - "src/bindings/cpp/**"
       - "cmake/**"
       - "tests/native/**"
       - "CMakeLists.txt"

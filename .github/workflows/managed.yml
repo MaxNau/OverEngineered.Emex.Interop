@@ -5,6 +5,7 @@ on:
     branches: ["main"]
     paths: &managed_paths
       - "src/managed/**"
+      - "VERSION"
       - "tests/managed/**"
       - "tests/interop/**"
       - "*.props"
@@ -13,6 +14,7 @@ on:
       - "*.slnx"
       - ".github/actions/managed/**"
       - ".github/workflows/managed.yml"
+      - ".github/workflows/managed-release.yml"
 
   pull_request:
     branches: ["main"]

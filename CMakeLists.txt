@@ -1,18 +1,18 @@
 cmake_minimum_required(VERSION 4.3.1)
 
+file(STRINGS
+    "${CMAKE_CURRENT_SOURCE_DIR}/VERSION"
+    EMEX_VERSION
+)
+
 project(OverEngineered.Emex.Interop
-    VERSION 0.1.0
+    VERSION "${EMEX_VERSION}"
     LANGUAGES C CXX
 )
 
-add_library(overengineered_emex_interop INTERFACE)
+set(EMEX_C_INCLUDE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/include")
+set(EMEX_CPP_INCLUDE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/src/bindings/cpp/strings/include")
+set(EMEX_ABI_INCLUDE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/include")
 
-add_library(
-    OverEngineered::Emex::Interop
-    ALIAS overengineered_emex_interop
-)
-
-target_include_directories(overengineered_emex_interop
-    INTERFACE
-        "${CMAKE_CURRENT_SOURCE_DIR}/include"
-)
+include(src/bindings/c/Targets.cmake)
+include(src/bindings/cpp/Targets.cmake)

@@ -113,6 +113,18 @@
       "configurePreset": "release",
       "configuration": "Release",
       "targets": [ "prepare_native_package" ]
+    },
+    {
+      "name": "cpp-package-smoke",
+      "configurePreset": "default",
+      "configuration": "Debug",
+      "targets": [ "run_cpp_package_smoke_tests" ]
+    },
+    {
+      "name": "release-cpp-package-smoke",
+      "configurePreset": "release",
+      "configuration": "Release",
+      "targets": [ "run_cpp_package_smoke_tests" ]
     }
   ]
 }

@@ -14,7 +14,7 @@ endif()
 
 FetchContent_Declare(
     EmexInterop
-    SOURCE_DIR "${EMEX_PACKAGE_DIR}"
+    SOURCE_DIR "${EMEX_PACKAGE_DIR}/c"
 )
 
 FetchContent_MakeAvailable(EmexInterop)

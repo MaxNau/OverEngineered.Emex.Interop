@@ -1,0 +1,28 @@
+set(EMEX_CPP_SOURCE_DIR "${EMEX_SOURCE_DIR}/src/bindings/cpp")
+set(EMEX_CPP_PACKAGE_DIR "${EMEX_PACKAGE_DIR}/cpp")
+
+file(REMOVE_RECURSE
+    "${EMEX_CPP_PACKAGE_DIR}"
+)
+
+file(MAKE_DIRECTORY
+    "${EMEX_CPP_PACKAGE_DIR}"
+)
+
+file(COPY
+    "${EMEX_CPP_SOURCE_DIR}/CMakeLists.txt"
+    "${EMEX_CPP_SOURCE_DIR}/Targets.cmake"
+    "${EMEX_SOURCE_DIR}/VERSION"
+    DESTINATION "${EMEX_CPP_PACKAGE_DIR}"
+)
+
+file(COPY
+    "${EMEX_CPP_SOURCE_DIR}/strings/include/"
+    "${EMEX_PACKAGE_DIR}/c/include/"
+    DESTINATION "${EMEX_CPP_PACKAGE_DIR}/include"
+)
+
+file(COPY
+    "${EMEX_CPP_SOURCE_DIR}/README.md"
+    DESTINATION "${EMEX_CPP_PACKAGE_DIR}"
+)

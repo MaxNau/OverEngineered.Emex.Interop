@@ -37,6 +37,12 @@ runs:
           exit 1
         fi
 
+        SOURCE_VERSION="$(tr -d '\r\n' < VERSION)"
+        if [[ "$VERSION" != "$SOURCE_VERSION" ]]; then
+          echo "Release tag version ($VERSION) does not match VERSION ($SOURCE_VERSION)."
+          exit 1
+        fi
+
         test -f dist/package/CMakeLists.txt
         test -d dist/package/include
 
