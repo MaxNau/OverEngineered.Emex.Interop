@@ -40,99 +40,12 @@ if(NOT EMEX_MULTI_CONFIG AND NOT CMAKE_BUILD_TYPE STREQUAL "")
     )
 endif()
 
-# Package
+# Build groups
 
-add_custom_target(prepare_native_package
-    COMMAND
-        "${CMAKE_COMMAND}"
-        "-DEMEX_SOURCE_DIR=${EMEX_ROOT_DIR}"
-        "-DEMEX_PACKAGE_DIR=${EMEX_PACKAGE_DIR}"
-        -P "${EMEX_ROOT_DIR}/cmake/Package.cmake"
-    VERBATIM
-)
-
-# Native tests
-
-ExternalProject_Add(build_native_tests
-    EXCLUDE_FROM_ALL TRUE
-
-    SOURCE_DIR "${EMEX_ROOT_DIR}/tests/native"
-    BINARY_DIR "${NATIVE_BINARY_DIR}"
-
-    CMAKE_GENERATOR "${CMAKE_GENERATOR}"
-
-    CMAKE_ARGS
-        ${EMEX_COMMON_ARGS}
-        "-DEMEX_LIBRARY_DIR=${EMEX_ROOT_DIR}"
-
-    BUILD_ALWAYS TRUE
-
-    INSTALL_COMMAND ""
-)
-
-add_custom_target(run_native_tests
-    COMMAND
-        "${CMAKE_CTEST_COMMAND}"
-        --test-dir "${NATIVE_BINARY_DIR}"
-        --build-config "$<CONFIG>"
-        --output-on-failure
-        --no-tests=error
-    USES_TERMINAL
-    VERBATIM
-)
-
-add_dependencies(run_native_tests build_native_tests)
-
-# Managed interop test fixture
-
-ExternalProject_Add(build_interop_test_fixtures
-    EXCLUDE_FROM_ALL TRUE
-
-    SOURCE_DIR "${EMEX_ROOT_DIR}/tests/interop"
-    BINARY_DIR "${INTEROP_FIXTURE_BINARY_DIR}"
-
-    CMAKE_GENERATOR "${CMAKE_GENERATOR}"
-
-    CMAKE_ARGS
-        ${EMEX_COMMON_ARGS}
-
-    BUILD_ALWAYS TRUE
-
-    INSTALL_COMMAND ""
-)
-
-# Package smoke tests
-
-ExternalProject_Add(build_package_smoke_tests
-    EXCLUDE_FROM_ALL TRUE
-    DEPENDS prepare_native_package
-
-    SOURCE_DIR "${EMEX_ROOT_DIR}/tests/native/package"
-    BINARY_DIR "${SMOKE_BINARY_DIR}"
-
-    CMAKE_GENERATOR "${CMAKE_GENERATOR}"
-
-    CMAKE_ARGS
-        ${EMEX_COMMON_ARGS}
-        "-DEMEX_PACKAGE_DIR=${EMEX_PACKAGE_DIR}"
-
-    BUILD_ALWAYS TRUE
-
-    INSTALL_COMMAND ""
-)
-
-add_custom_target(run_package_smoke_tests
-    COMMAND
-        "${CMAKE_CTEST_COMMAND}"
-        --test-dir "${SMOKE_BINARY_DIR}"
-        --build-config "$<CONFIG>"
-        --output-on-failure
-        --no-tests=error
-    USES_TERMINAL
-    VERBATIM
-)
-
-add_dependencies(run_package_smoke_tests build_package_smoke_tests)
+include("${CMAKE_CURRENT_LIST_DIR}/Packaging.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/NativeTests.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/InteropFixtures.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/PackageSmokeTests.cmake")
 
 # Build, package and test everything
 
