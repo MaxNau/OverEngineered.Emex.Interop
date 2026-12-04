@@ -1,4 +1,4 @@
-<h1><img src="assets/logo/emex_logo.svg" width="40" height="32" alt=""> OverEngineered.Emex.Interop</h1>
+# <img src="https://raw.githubusercontent.com/MaxNau/OverEngineered.Emex.Interop/main/assets/logo/emex_logo.png" width="32" height="32" alt=""> OverEngineered.Emex.Interop
 
 C, C++, and .NET types for passing strings across a native ABI. The library provides borrowed string views; it does not provide a general P/Invoke layer or an ownership-transfer protocol.
 
