@@ -45,7 +45,7 @@ endif()
 include("${CMAKE_CURRENT_LIST_DIR}/Packaging.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/NativeTests.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/InteropFixtures.cmake")
-include("${CMAKE_CURRENT_LIST_DIR}/PackageSmokeTests.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/CPackageSmokeTests.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/CppPackageSmokeTests.cmake")
 
 # Build, package and test everything
