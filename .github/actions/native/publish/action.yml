@@ -43,8 +43,13 @@ runs:
           exit 1
         fi
 
-        test -f dist/package/CMakeLists.txt
-        test -d dist/package/include
+        for binding in c cpp; do
+          if [[ ! -f "dist/package/$binding/CMakeLists.txt" || ! -d "dist/package/$binding/include" ]]; then
+            echo "Downloaded native package is missing the $binding CMake project or include directory."
+            find dist/package -maxdepth 3 -print
+            exit 1
+          fi
+        done
 
         mkdir -p dist
 
