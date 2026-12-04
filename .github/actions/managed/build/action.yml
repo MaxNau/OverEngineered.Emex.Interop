@@ -8,10 +8,6 @@ runs:
       shell: bash
       run: dotnet build tests/managed/OverEngineered.Emex.Interop.Tests/OverEngineered.Emex.Interop.Tests.csproj --configuration Release --no-restore
 
-    - name: Build package consumer
-      shell: bash
-      run: dotnet build tests/integration/fixtures/NuGetPackageConsumer/NuGetPackageConsumer.csproj --configuration Release --no-restore
-
     - name: Build managed integration tests
       shell: bash
       run: dotnet build tests/integration/managed/OverEngineered.Emex.Interop.Integration.Tests.csproj --configuration Release --no-restore

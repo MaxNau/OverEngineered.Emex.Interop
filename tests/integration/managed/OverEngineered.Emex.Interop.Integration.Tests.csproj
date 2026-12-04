@@ -32,11 +32,11 @@
     <MSBuild
       Projects="$(_ConsumerProject)"
       Targets="Restore"
-      Properties="Configuration=Release;RestoreSources=$(_PackageFeed);RestorePackagesPath=$(_PackageCache);RestoreForce=true" />
+      Properties="Configuration=Release;UsePackedNuGetPackage=true;RestoreSources=$(_PackageFeed);RestorePackagesPath=$(_PackageCache);RestoreForce=true" />
     <MSBuild
       Projects="$(_ConsumerProject)"
       Targets="Build"
-      Properties="Configuration=Release;RestoreSources=$(_PackageFeed);RestorePackagesPath=$(_PackageCache);BaseOutputPath=$(_ConsumerOutput)" />
+      Properties="Configuration=Release;UsePackedNuGetPackage=true;RestoreSources=$(_PackageFeed);RestorePackagesPath=$(_PackageCache);BaseOutputPath=$(_ConsumerOutput)" />
     <OnError ExecuteTargets="CleanPackedNuGetConsumer" />
   </Target>
 

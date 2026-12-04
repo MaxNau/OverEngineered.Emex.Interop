@@ -9,26 +9,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="OverEngineered.Emex.Interop" Version="$(Version)" />
+    <PackageReference Include="OverEngineered.Emex.Interop" Version="$(Version)" Condition="'$(UsePackedNuGetPackage)' == 'true'" />
   </ItemGroup>
-
-  <PropertyGroup>
-    <_LibraryProject>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../../../../src/managed/OverEngineered.Emex.Interop/OverEngineered.Emex.Interop.csproj'))</_LibraryProject>
-    <_SolutionPackageFeed>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../../../../artifacts/managed/NuGetPackageConsumer/solution-feed'))</_SolutionPackageFeed>
-    <RestoreSources>$(_SolutionPackageFeed)</RestoreSources>
-  </PropertyGroup>
-
-  <Target Name="PackLibraryForSolutionRestore" BeforeTargets="Restore">
-    <MakeDir Directories="$(_SolutionPackageFeed)" />
-    <MSBuild
-      Projects="$(_LibraryProject)"
-      Targets="Pack"
-      Properties="Configuration=Release;PackageOutputPath=$(_SolutionPackageFeed)" />
-    <OnError ExecuteTargets="CleanSolutionPackageFeed" />
-  </Target>
-
-  <Target Name="CleanSolutionPackageFeed" AfterTargets="Restore" Condition="Exists('$(_SolutionPackageFeed)')">
-    <RemoveDir Directories="$(_SolutionPackageFeed)" />
-  </Target>
 
 </Project>
