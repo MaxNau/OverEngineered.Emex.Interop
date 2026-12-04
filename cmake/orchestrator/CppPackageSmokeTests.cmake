@@ -6,7 +6,7 @@ set(CPP_SMOKE_BINARY_DIR
 
 ExternalProject_Add(build_cpp_package_smoke_test
     SOURCE_DIR
-        "${EMEX_ROOT_DIR}/tests/native/cpp-package"
+        "${EMEX_ROOT_DIR}/tests/native/package/cpp-package"
 
     BINARY_DIR
         "${CPP_SMOKE_BINARY_DIR}"
