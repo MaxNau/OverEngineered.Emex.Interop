@@ -1,0 +1,175 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Text;
+using System.Text.RegularExpressions;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.Text;
+
+namespace OverEngineered.Emex.Interop.Generators;
+
+[Generator]
+public sealed class NativeStringMetadataGenerator : IIncrementalGenerator
+{
+    private static readonly DiagnosticDescriptor MissingHeader = new(
+        "EMEX001",
+        "Native metadata header not provided",
+        "The AdditionalFiles input must include string_metadata.h",
+        "Interop",
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true);
+
+    private static readonly DiagnosticDescriptor InvalidHeader = new(
+        "EMEX002",
+        "Invalid native metadata definition",
+        "The native metadata header is missing or has an invalid value for '{0}'",
+        "Interop",
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true);
+
+    private static readonly Regex DefinePattern = new(
+        @"^\s*#define\s+(EMEX_[A-Z0-9_]+)\s+([0-9]+)u?\s*$",
+        RegexOptions.Multiline | RegexOptions.CultureInvariant);
+
+    public void Initialize(IncrementalGeneratorInitializationContext context)
+    {
+        var metadataHeader = context.AdditionalTextsProvider
+            .Where(static file => file.Path.EndsWith("string_metadata.h", StringComparison.OrdinalIgnoreCase))
+            .Select(static (file, cancellationToken) => file.GetText(cancellationToken)?.ToString());
+
+        context.RegisterSourceOutput(metadataHeader.Collect(), static (productionContext, headers) =>
+        {
+            if (headers.Length == 0 || headers[0] is null)
+            {
+                productionContext.ReportDiagnostic(Diagnostic.Create(MissingHeader, Location.None));
+                return;
+            }
+
+            if (!TryGenerate(headers[0]!, out string? source, out string? invalidMacro))
+            {
+                productionContext.ReportDiagnostic(Diagnostic.Create(
+                    InvalidHeader,
+                    Location.None,
+                    invalidMacro));
+                return;
+            }
+
+            productionContext.AddSource(
+                "NativeStringMetadata.g.cs",
+                SourceText.From(source!, Encoding.UTF8));
+        });
+    }
+
+    private static bool TryGenerate(string header, out string? source, out string? invalidMacro)
+    {
+        var macros = new Dictionary<string, int>(StringComparer.Ordinal);
+        foreach (Match match in DefinePattern.Matches(header))
+        {
+            if (int.TryParse(match.Groups[2].Value, NumberStyles.None, CultureInfo.InvariantCulture, out int value))
+            {
+                macros[match.Groups[1].Value] = value;
+            }
+        }
+
+        string[] requiredMacros =
+        {
+            "EMEX_ENCODING_UTF8",
+            "EMEX_ENCODING_UTF16",
+            "EMEX_ENCODING_UTF32",
+            "EMEX_STRING_OWNERSHIP_BORROWED",
+            "EMEX_STRING_OWNERSHIP_OWNED",
+            "EMEX_STRING_OWNERSHIP_SHARED",
+            "EMEX_STRING_ENCODING_SHIFT",
+            "EMEX_STRING_ENCODING_WIDTH",
+            "EMEX_STRING_OWNERSHIP_SHIFT",
+            "EMEX_STRING_OWNERSHIP_WIDTH",
+            "EMEX_STRING_NULL_TERMINATED_SHIFT",
+            "EMEX_STRING_NULL_TERMINATED_WIDTH",
+            "EMEX_STRING_RESERVED_SHIFT",
+            "EMEX_STRING_RESERVED_WIDTH"
+        };
+
+        foreach (string macro in requiredMacros)
+        {
+            if (!macros.ContainsKey(macro))
+            {
+                source = null;
+                invalidMacro = macro;
+                return false;
+            }
+        }
+
+        int encodingShift = macros["EMEX_STRING_ENCODING_SHIFT"];
+        int encodingWidth = macros["EMEX_STRING_ENCODING_WIDTH"];
+        int ownershipShift = macros["EMEX_STRING_OWNERSHIP_SHIFT"];
+        int ownershipWidth = macros["EMEX_STRING_OWNERSHIP_WIDTH"];
+        int nullTerminatedShift = macros["EMEX_STRING_NULL_TERMINATED_SHIFT"];
+        int nullTerminatedWidth = macros["EMEX_STRING_NULL_TERMINATED_WIDTH"];
+        int reservedShift = macros["EMEX_STRING_RESERVED_SHIFT"];
+        int reservedWidth = macros["EMEX_STRING_RESERVED_WIDTH"];
+
+        if (!IsValidField(encodingShift, encodingWidth) ||
+            !IsValidField(ownershipShift, ownershipWidth) ||
+            !IsValidField(nullTerminatedShift, nullTerminatedWidth) ||
+            !IsValidField(reservedShift, reservedWidth) ||
+            (long)encodingShift + encodingWidth > ownershipShift ||
+            (long)ownershipShift + ownershipWidth > nullTerminatedShift ||
+            (long)nullTerminatedShift + nullTerminatedWidth > reservedShift ||
+            (long)reservedShift + reservedWidth != 64)
+        {
+            source = null;
+            invalidMacro = "metadata field shifts and widths";
+            return false;
+        }
+
+        var builder = new StringBuilder();
+        builder.AppendLine("// <auto-generated />");
+        builder.AppendLine("namespace OverEngineered.Emex.Interop;");
+        builder.AppendLine();
+        builder.AppendLine("public enum NativeStringEncoding : byte");
+        builder.AppendLine("{");
+        AppendEnumMember(builder, "Utf8", macros["EMEX_ENCODING_UTF8"]);
+        AppendEnumMember(builder, "Utf16", macros["EMEX_ENCODING_UTF16"]);
+        AppendEnumMember(builder, "Utf32", macros["EMEX_ENCODING_UTF32"], last: true);
+        builder.AppendLine("}");
+        builder.AppendLine();
+        builder.AppendLine("public enum NativeStringOwnership : byte");
+        builder.AppendLine("{");
+        AppendEnumMember(builder, "Borrowed", macros["EMEX_STRING_OWNERSHIP_BORROWED"]);
+        AppendEnumMember(builder, "Owned", macros["EMEX_STRING_OWNERSHIP_OWNED"]);
+        AppendEnumMember(builder, "Shared", macros["EMEX_STRING_OWNERSHIP_SHARED"], last: true);
+        builder.AppendLine("}");
+        builder.AppendLine();
+        builder.AppendLine("internal static class NativeStringMetadataLayout");
+        builder.AppendLine("{");
+        AppendLayoutValue(builder, "EncodingShift", encodingShift);
+        AppendLayoutValue(builder, "EncodingWidth", encodingWidth);
+        AppendLayoutValue(builder, "OwnershipShift", ownershipShift);
+        AppendLayoutValue(builder, "OwnershipWidth", ownershipWidth);
+        AppendLayoutValue(builder, "NullTerminatedShift", nullTerminatedShift);
+        AppendLayoutValue(builder, "NullTerminatedWidth", nullTerminatedWidth);
+        AppendLayoutValue(builder, "ReservedShift", reservedShift);
+        AppendLayoutValue(builder, "ReservedWidth", reservedWidth, last: true);
+        builder.AppendLine("}");
+
+        source = builder.ToString();
+        invalidMacro = null;
+        return true;
+    }
+
+    private static bool IsValidField(int shift, int width) =>
+        shift >= 0 && width > 0 && (long)shift + width <= 64;
+
+    private static void AppendEnumMember(StringBuilder builder, string name, int value, bool last = false)
+    {
+        builder.Append("    ").Append(name).Append(" = ").Append(value.ToString(CultureInfo.InvariantCulture));
+        builder.AppendLine(last ? string.Empty : ",");
+    }
+
+    private static void AppendLayoutValue(StringBuilder builder, string name, int value, bool last = false)
+    {
+        builder.Append("    internal const int ").Append(name).Append(" = ")
+            .Append(value.ToString(CultureInfo.InvariantCulture))
+            .AppendLine(last ? ";" : ";");
+    }
+}

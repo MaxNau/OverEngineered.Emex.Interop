@@ -12,9 +12,7 @@ internal static class NativeStringDecoder
 
     public static void ValidateEncoding(NativeStringEncoding encoding)
     {
-        if (encoding is not NativeStringEncoding.Utf8 and
-            not NativeStringEncoding.Utf16 and
-            not NativeStringEncoding.Utf32)
+        if (NativeStringMetadata.CodeUnitSize(encoding) == 0)
         {
             throw new ArgumentOutOfRangeException(nameof(encoding), encoding, "Unsupported native string encoding.");
         }
@@ -28,7 +26,8 @@ internal static class NativeStringDecoder
             throw new InvalidOperationException($"The native string is {encoding}, not UTF-16.");
         }
 
-        return MemoryMarshal.Cast<byte, char>(RequireWholeCodeUnits(data, sizeof(char)));
+        return MemoryMarshal.Cast<byte, char>(
+            RequireWholeCodeUnits(data, checked((int)NativeStringMetadata.CodeUnitSize(encoding))));
     }
 
     /// <summary>Copies the bytes into a .NET (UTF-16) string. UTF-16 input is copied as-is.</summary>
@@ -36,7 +35,8 @@ internal static class NativeStringDecoder
     {
         NativeStringEncoding.Utf8 => Encoding.UTF8.GetString(data),
         NativeStringEncoding.Utf16 => AsChars(data, encoding).ToString(),
-        NativeStringEncoding.Utf32 => Utf32NativeOrder.GetString(RequireWholeCodeUnits(data, sizeof(uint))),
+        NativeStringEncoding.Utf32 => Utf32NativeOrder.GetString(
+            RequireWholeCodeUnits(data, checked((int)NativeStringMetadata.CodeUnitSize(encoding)))),
         _ => throw new ArgumentOutOfRangeException(nameof(encoding), encoding, "Unsupported native string encoding.")
     };
 

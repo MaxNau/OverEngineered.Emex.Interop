@@ -4,6 +4,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include <emex/interop/string_metadata.h>
+
 /*
  * UTF-8 string represented by a pointer and byte length.
  *
@@ -40,53 +42,6 @@ typedef struct emex_string32
     uint64_t metadata;
 } emex_string32;
 
-/*
- * Encodings.
- *
- * UTF-8:  1-byte code units.
- * UTF-16: 2-byte code units, native byte order.
- * UTF-32: 4-byte code units, native byte order.
- *
- * Any other value is invalid.
- */
-#define EMEX_ENCODING_UTF8  0u
-#define EMEX_ENCODING_UTF16 1u
-#define EMEX_ENCODING_UTF32 2u
-
- /*
-  * Ownership.
-  *
-  * BORROWED: the receiver may read the data only for the duration of
-  *           the call it was passed to, and must not free it.
-  * OWNED, SHARED: reserved until a release mechanism is defined.
-  *           Until then, producers must emit BORROWED.
-  *
-  * Any other value is invalid.
-  */
-#define EMEX_STRING_OWNERSHIP_BORROWED 0u
-#define EMEX_STRING_OWNERSHIP_OWNED    1u
-#define EMEX_STRING_OWNERSHIP_SHARED   2u
-
-  /*
-   * Metadata layout. Masks are in place; read a field as
-   * (metadata & MASK) >> SHIFT.
-   *
-   * Bits 0-7:   encoding.
-   * Bits 8-9:   ownership.
-   * Bit  10:    null-terminated.
-   * Bits 11-63: reserved, must be zero.
-   */
-#define EMEX_STRING_ENCODING_SHIFT        0u
-#define EMEX_STRING_ENCODING_MASK         UINT64_C(0x00000000000000FF)
-
-#define EMEX_STRING_OWNERSHIP_SHIFT       8u
-#define EMEX_STRING_OWNERSHIP_MASK        UINT64_C(0x0000000000000300)
-
-#define EMEX_STRING_NULL_TERMINATED_SHIFT 10u
-#define EMEX_STRING_NULL_TERMINATED_MASK  UINT64_C(0x0000000000000400)
-
-#define EMEX_STRING_RESERVED_MASK         UINT64_C(0xFFFFFFFFFFFFF800)
-
    /*
     * Encoding-agnostic string: pointer, byte length, metadata.
     *
@@ -94,7 +49,7 @@ typedef struct emex_string32
     * Empty string:  data != NULL && length == 0.
     *
     * A string is valid only if all of the following hold:
-    * - encoding and ownership are values defined above;
+    * - encoding and ownership are values defined in string_metadata.h;
     * - reserved metadata bits are zero;
     * - data == NULL implies length == 0 and the null-terminated bit is 0;
     * - length is in bytes and is a multiple of the code unit size;
@@ -136,17 +91,6 @@ EMEX_STRING_STATIC_ASSERT(metadata_offset,
 
 EMEX_STRING_STATIC_ASSERT(struct_size,
     sizeof(emex_string) == 2 * sizeof(void*) + sizeof(uint64_t));
-
-EMEX_STRING_STATIC_ASSERT(metadata_fields_disjoint,
-    (EMEX_STRING_ENCODING_MASK& EMEX_STRING_OWNERSHIP_MASK) == 0 &&
-    ((EMEX_STRING_ENCODING_MASK | EMEX_STRING_OWNERSHIP_MASK) &
-        EMEX_STRING_NULL_TERMINATED_MASK) == 0 &&
-    ((EMEX_STRING_ENCODING_MASK | EMEX_STRING_OWNERSHIP_MASK |
-        EMEX_STRING_NULL_TERMINATED_MASK) & EMEX_STRING_RESERVED_MASK) == 0);
-
-EMEX_STRING_STATIC_ASSERT(metadata_fields_complete,
-    (EMEX_STRING_ENCODING_MASK | EMEX_STRING_OWNERSHIP_MASK |
-        EMEX_STRING_NULL_TERMINATED_MASK | EMEX_STRING_RESERVED_MASK) == UINT64_MAX);
 
 #undef EMEX_STRING_STATIC_ASSERT
 

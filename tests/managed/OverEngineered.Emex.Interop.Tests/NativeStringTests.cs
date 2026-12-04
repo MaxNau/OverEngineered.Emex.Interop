@@ -17,6 +17,20 @@ public sealed class NativeStringTests
     }
 
     [Test]
+    public async Task NativeString_PreservesAbiMetadata()
+    {
+        using var memory = new NativeStringMemory([0x41, 0x00]);
+        var metadata = default(NativeStringMetadata)
+            .WithEncoding(NativeStringEncoding.Utf16)
+            .WithOwnership(NativeStringOwnership.Borrowed);
+        var value = memory.CreateString(metadata);
+
+        await Assert.That(value.Metadata.Value).IsEqualTo(metadata.Value);
+        await Assert.That(value.Encoding).IsEqualTo(NativeStringEncoding.Utf16);
+        await Assert.That(value.Ownership).IsEqualTo(NativeStringOwnership.Borrowed);
+    }
+
+    [Test]
     public async Task NativeString_DecodesNativeEndianUtf16()
     {
         const string text = "A山🌍";
@@ -44,9 +58,9 @@ public sealed class NativeStringTests
     public async Task NativeString_Utf16RejectsInvalidByteLength()
     {
         using var memory = new NativeStringMemory([0x41]);
-        var value = memory.CreateString(NativeStringEncoding.Utf16);
 
-        await Assert.That(() => value.GetString()).Throws<InvalidOperationException>();
+        await Assert.That(() => memory.CreateString(NativeStringEncoding.Utf16))
+            .Throws<ArgumentException>();
     }
 
     [Test]
@@ -64,13 +78,15 @@ public sealed class NativeStringTests
     public async Task Layout_MatchesNativeAbiTypes()
     {
         await Assert.That(Marshal.SizeOf<NativeString>())
-            .IsEqualTo(3 * IntPtr.Size);
+            .IsEqualTo(2 * IntPtr.Size + sizeof(ulong));
         await Assert.That(Marshal.OffsetOf<NativeString>("_data"))
             .IsEqualTo(IntPtr.Zero);
         await Assert.That(Marshal.OffsetOf<NativeString>("_length"))
             .IsEqualTo(nint.Size);
-        await Assert.That(Marshal.OffsetOf<NativeString>("_encoding"))
+        await Assert.That(Marshal.OffsetOf<NativeString>("_metadata"))
             .IsEqualTo(2 * IntPtr.Size);
+        await Assert.That(Marshal.SizeOf<NativeStringMetadata>())
+            .IsEqualTo(sizeof(ulong));
     }
 
     private static unsafe NativeString CreateWithUnsupportedEncoding() =>
@@ -95,6 +111,9 @@ public sealed class NativeStringTests
 
         public NativeString CreateString(NativeStringEncoding encoding) =>
             new(_data, (nuint)_length, encoding);
+
+        public NativeString CreateString(NativeStringMetadata metadata) =>
+            new(_data, (nuint)_length, metadata);
 
         public void Dispose() => NativeMemory.Free(_data);
     }

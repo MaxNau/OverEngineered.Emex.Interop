@@ -15,68 +15,90 @@ public readonly unsafe struct NativeString
 {
     private readonly void* _data;
     private readonly nuint _length;
-    private readonly NativeStringEncoding _encoding;
+    private readonly NativeStringMetadata _metadata;
 
-    /// <summary>
-    /// Creates a view over existing native memory.
-    /// </summary>
-    /// <exception cref="ArgumentException">
-    /// The pointer is null and the length is non-zero.
-    /// </exception>
-    /// <exception cref="ArgumentOutOfRangeException">
-    /// The encoding is not supported.
-    /// </exception>
+    /// <summary>Creates a borrowed view over existing native memory.</summary>
     public NativeString(void* data, nuint length, NativeStringEncoding encoding)
+        : this(data, length, CreateMetadata(encoding))
     {
-        if (data is null && length != 0)
-        {
-            throw new ArgumentException("An absent string must have zero length.", nameof(length));
-        }
-
-        NativeStringDecoder.ValidateEncoding(encoding);
-        _data = data;
-        _length = length;
-        _encoding = encoding;
     }
 
-    /// <summary>
-    /// Gets whether the string is absent.
-    /// </summary>
+    /// <summary>Creates a view over existing native memory and its ABI metadata.</summary>
+    /// <exception cref="ArgumentException">The pointer, length, alignment, or metadata is invalid.</exception>
+    public NativeString(void* data, nuint length, NativeStringMetadata metadata)
+    {
+        if (!metadata.IsValid)
+        {
+            throw new ArgumentException("The string metadata is invalid.", nameof(metadata));
+        }
+
+        if (data is null && (length != 0 || metadata.IsNullTerminated))
+        {
+            throw new ArgumentException(
+                "An absent string must have zero length and cannot be null-terminated.",
+                nameof(length));
+        }
+
+        nuint codeUnitSize = NativeStringMetadata.CodeUnitSize(metadata.Encoding);
+        if (length % codeUnitSize != 0)
+        {
+            throw new ArgumentException(
+                $"The string byte length must be a multiple of {codeUnitSize}.",
+                nameof(length));
+        }
+
+        if (data is not null && (nuint)data % codeUnitSize != 0)
+        {
+            throw new ArgumentException(
+                $"The string data must be aligned to {codeUnitSize} bytes.",
+                nameof(data));
+        }
+
+        _data = data;
+        _length = length;
+        _metadata = metadata;
+    }
+
+    /// <summary>Gets whether the string is absent.</summary>
     public bool IsNull => _data is null;
 
     /// <summary>Gets whether the string has no bytes, including when absent.</summary>
     public bool IsEmpty => _length == 0;
 
-    /// <summary>
-    /// Gets the length in bytes.
-    /// </summary>
+    /// <summary>Gets the length in bytes.</summary>
     public nuint Length => _length;
 
     /// <summary>Gets the string encoding.</summary>
-    public NativeStringEncoding Encoding => _encoding;
+    public NativeStringEncoding Encoding => _metadata.Encoding;
 
-    /// <summary>
-    /// Returns the bytes without copying them. Valid only during the providing call.
-    /// </summary>
+    /// <summary>Gets the string ownership metadata.</summary>
+    public NativeStringOwnership Ownership => _metadata.Ownership;
+
+    /// <summary>Gets the string metadata.</summary>
+    public NativeStringMetadata Metadata => _metadata;
+
+    /// <summary>Gets whether a zero code unit follows the string data.</summary>
+    public bool IsNullTerminated => _metadata.IsNullTerminated;
+
+    /// <summary>Returns the bytes without copying them. Valid only during the providing call.</summary>
     public ReadOnlySpan<byte> AsSpan() => new(_data, checked((int)_length));
 
-    /// <summary>
-    /// Returns the UTF-16 characters without copying them. Valid only during the providing call.
-    /// </summary>
-    /// <exception cref="InvalidOperationException">
-    /// The encoding is not UTF-16.</exception>
-    /// <exception cref="ArgumentException">
-    /// The byte length is not a multiple of 2.
-    /// </exception>
-    public ReadOnlySpan<char> AsChars() => NativeStringDecoder.AsChars(AsSpan(), _encoding);
+    /// <summary>Returns UTF-16 characters without copying them.</summary>
+    /// <exception cref="InvalidOperationException">The encoding is not UTF-16.</exception>
+    public ReadOnlySpan<char> AsChars() => NativeStringDecoder.AsChars(AsSpan(), Encoding);
 
-    /// <summary>
-    /// Copies the string into a .NET string that outlives the call, or returns null if absent.
-    /// </summary>
-    public string? GetString() => IsNull ? null : NativeStringDecoder.Decode(AsSpan(), _encoding);
+    /// <summary>Copies the string into a .NET string, or returns null if absent.</summary>
+    public string? GetString() => IsNull ? null : NativeStringDecoder.Decode(AsSpan(), Encoding);
 
-    /// <summary>
-    /// Copies the string into a .NET string, treating an absent string as empty.
-    /// </summary>
+    /// <summary>Copies the string into a .NET string, treating an absent string as empty.</summary>
     public override string ToString() => GetString() ?? string.Empty;
+
+    private static NativeStringMetadata CreateMetadata(NativeStringEncoding encoding)
+    {
+        NativeStringDecoder.ValidateEncoding(encoding);
+
+        return new NativeStringMetadata()
+            .WithEncoding(encoding)
+            .WithOwnership(NativeStringOwnership.Borrowed);
+    }
 }

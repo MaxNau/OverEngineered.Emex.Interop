@@ -19,7 +19,7 @@ get_filename_component(
 set(EMEX_PACKAGE_DIR "${PROJECT_BINARY_DIR}/package")
 set(NATIVE_BINARY_DIR "${PROJECT_BINARY_DIR}/native")
 set(SMOKE_BINARY_DIR "${PROJECT_BINARY_DIR}/package-smoke-test")
-set(INTEROP_FIXTURE_BINARY_DIR "${PROJECT_BINARY_DIR}/interop-test-fixtures")
+set(INTEROP_FIXTURE_BINARY_DIR "${EMEX_ROOT_DIR}/artifacts/interop-test-fixtures")
 
 # Common arguments
 
