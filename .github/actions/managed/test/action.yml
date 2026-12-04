@@ -7,3 +7,7 @@ runs:
     - name: Run managed unit tests
       shell: bash
       run: dotnet test tests/managed/OverEngineered.Emex.Interop.Tests/OverEngineered.Emex.Interop.Tests.csproj --configuration Release --no-build
+
+    - name: Run managed integration tests
+      shell: bash
+      run: dotnet test tests/integration/managed/OverEngineered.Emex.Interop.Integration.Tests.csproj --configuration Release --no-build

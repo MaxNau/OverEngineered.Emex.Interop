@@ -24,7 +24,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Update="README.md" Pack="true" PackagePath="\" />
+    <None Include="..\..\..\README.md" Pack="true" PackagePath="\" />
     <None Include="..\..\..\assets\logo\emex_logo.png" Pack="true" PackagePath="\" />
     <None Include="..\..\..\assets\logo\emex_logo.svg" Pack="true" PackagePath="assets\logo\" />
   </ItemGroup>

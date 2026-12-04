@@ -3,6 +3,10 @@
   <Folder Name="/tests/e2e/">
     <Project Path="tests/interop/managed/OverEngineered.Emex.Interop.E2E.Tests.csproj" />
   </Folder>
+  <Folder Name="/tests/integration/">
+    <Project Path="tests/integration/fixtures/NuGetPackageConsumer/NuGetPackageConsumer.csproj" />
+    <Project Path="tests/integration/managed/OverEngineered.Emex.Interop.Integration.Tests.csproj" />
+  </Folder>
   <Folder Name="/tests/unit/">
     <Project Path="tests/managed/OverEngineered.Emex.Interop.Tests/OverEngineered.Emex.Interop.Tests.csproj" Id="d14ffe81-213e-4049-8bec-b0c5707a0dbd" />
   </Folder>

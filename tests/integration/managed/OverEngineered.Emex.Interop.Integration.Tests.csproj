@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="TUnit" Version="1.88.2" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <_PackedConsumerRoot>$(ManagedArtifactsDirectory)$(MSBuildProjectName)/package-consumer/</_PackedConsumerRoot>
+    <_PackageFeed>$(_PackedConsumerRoot)feed/</_PackageFeed>
+    <_PackageCache>$(_PackedConsumerRoot)cache/</_PackageCache>
+    <_ConsumerOutput>$(_PackedConsumerRoot)consumer-bin/</_ConsumerOutput>
+    <_ConsumerIntermediate>$(_PackedConsumerRoot)consumer-obj/</_ConsumerIntermediate>
+    <_LibraryProject>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../../../src/managed/OverEngineered.Emex.Interop/OverEngineered.Emex.Interop.csproj'))</_LibraryProject>
+    <_ConsumerProject>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../fixtures/NuGetPackageConsumer/NuGetPackageConsumer.csproj'))</_ConsumerProject>
+  </PropertyGroup>
+
+  <Target Name="BuildPackedNuGetConsumer" BeforeTargets="Build">
+    <RemoveDir Directories="$(_PackedConsumerRoot)" />
+    <MakeDir Directories="$(_PackageFeed);$(_PackageCache)" />
+    <MSBuild
+      Projects="$(_LibraryProject)"
+      Targets="Pack"
+      Properties="Configuration=Release;PackageOutputPath=$(_PackageFeed)" />
+    <MSBuild
+      Projects="$(_ConsumerProject)"
+      Targets="Restore"
+      Properties="Configuration=Release;RestoreSources=$(_PackageFeed);RestorePackagesPath=$(_PackageCache);RestoreForce=true" />
+    <MSBuild
+      Projects="$(_ConsumerProject)"
+      Targets="Build"
+      Properties="Configuration=Release;RestoreSources=$(_PackageFeed);RestorePackagesPath=$(_PackageCache);BaseOutputPath=$(_ConsumerOutput)" />
+    <OnError ExecuteTargets="CleanPackedNuGetConsumer" />
+  </Target>
+
+  <Target Name="CleanPackedNuGetConsumer">
+    <RemoveDir Directories="$(_PackedConsumerRoot)" />
+  </Target>
+
+</Project>

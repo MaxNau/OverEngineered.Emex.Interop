@@ -1,118 +1,113 @@
 <h1><img src="assets/logo/emex_logo.svg" width="40" height="32" alt=""> OverEngineered.Emex.Interop</h1>
 
-A small C/C++ and .NET interop library for representing UTF-8 strings across a native ABI.
+C, C++, and .NET types for passing strings across a native ABI. The library provides borrowed string views; it does not provide a general P/Invoke layer or an ownership-transfer protocol.
 
-The native API is a C-compatible pointer-and-byte-length struct. The C++ helper creates a **borrowed view** over existing string storage; it does not allocate or take ownership. The .NET type mirrors that ABI and lets consumers inspect the bytes or decode them to a managed string.
+## Packages and headers
 
-## What's included
+The native package provides C and C++ headers. The managed NuGet package provides the .NET assembly. They can be used independently.
 
-- `include/emex/interop/string.h` — C-compatible `emex_utf8_string` ABI type.
-- `include/emex/interop/string.hpp` — C++ `BorrowUtf8String` helpers for `std::string_view` and `std::u8string_view`.
-- `include/emex/interop/version.h` — native version macros.
-- `src/managed/OverEngineered.Emex.Interop/NativeUtf8String.cs` — .NET representation of the ABI view.
+The ABI is defined in:
 
-This library defines the string representation, not a complete P/Invoke binding or an ownership-transfer protocol. Applications define their own exported functions and managed bindings for the surrounding native types and functions.
+- `include/emex/interop/string.h` — `emex_utf8_string`, `emex_string`, and `emex_string32`.
+- `include/emex/interop/string_metadata.h` — encoding and ownership values and the `emex_string` metadata layout.
+- `include/emex/interop/string.hpp` — C++ helpers for borrowing UTF-8 strings.
+- `src/bindings/cpp/strings/include/emex/interop/strings/` — C++ `BorrowedNativeString` and `NativeString` helpers.
 
-## ABI and lifetime contract
+The C metadata header is the source of truth for the managed encoding values and metadata field positions. A source generator reads it while building the library. The generated definitions are compiled into the .NET assembly; NuGet consumers do not need the header or generator. Native headers are distributed separately in the native package.
 
-`emex_utf8_string` contains a `const char* data` and a `size_t length`. The length is measured in **bytes**, and the data is not required to be null-terminated. Embedded NUL bytes are therefore part of the string when included in `length`.
+## String representation
+
+`emex_utf8_string` is a pointer and byte length for UTF-8 data. `emex_string` adds a 64-bit metadata field describing encoding, ownership, and null termination. Length is always measured in bytes; embedded NULs are included when they fall within the specified length.
+
+For both string types:
 
 - **Absent:** `data == NULL` and `length == 0`.
 - **Present but empty:** `data != NULL` and `length == 0`.
-- **Non-empty:** `data` points to at least `length` readable bytes containing UTF-8.
 
-The struct does not own its memory. Keep the underlying storage alive and unchanged for the entire time a consumer may read the view. Do not free the pointer from the receiving side. `BorrowUtf8String` rejects temporary `std::string`/`std::u8string` values at compile time, but the caller is still responsible for maintaining the source's lifetime and avoiding invalidation or mutation.
+These structs are views, not owners. The producer must keep the pointed-to storage alive and unchanged for as long as the consumer can read it. `Owned` and `Shared` metadata values are reserved; producers currently use `Borrowed`.
 
-## Native usage
+## Native use
 
-C consumers can use the ABI type directly:
+C can initialize the ABI struct directly:
 
 ```c
 #include <emex/interop/string.h>
 
 static const char name[] = "Ada";
-static const emex_utf8_string person_name = {
+static const emex_utf8_string value = {
     .data = name,
     .length = sizeof(name) - 1
 };
 ```
 
-C++ consumers can create a borrowed ABI view from existing storage:
+C++ can create a borrowed UTF-8 view:
 
 ```cpp
 #include <string>
 #include <emex/interop/string.hpp>
 
 const std::string name = "Ada";
-const emex_utf8_string person_name = emex::interop::BorrowUtf8String(name);
+const emex_utf8_string value = emex::interop::BorrowUtf8String(name);
 ```
 
-`person_name` remains valid only while `name` remains alive and its storage is not invalidated. For longer-lived native objects, keep the string as a member of the owning object and expose the view only while that object is alive.
+The view is valid only while `name` remains alive and its storage is not invalidated. The helper rejects temporary owning strings, but the caller remains responsible for the source lifetime.
 
-The project exports the header-only CMake target `OverEngineered::Emex::Interop`:
+When adding the repository as a CMake subdirectory, link the C ABI target:
 
 ```cmake
 add_subdirectory(path/to/OverEngineered.Emex.Interop)
 target_link_libraries(my_target PRIVATE OverEngineered::Emex::Interop)
 ```
 
-## .NET usage
+The C++ string helpers are exposed through `OverEngineered::Emex::Cpp::Strings`.
 
-Install the managed library from NuGet:
+## .NET use
+
+Install the NuGet package:
 
 ```sh
 dotnet add package OverEngineered.Emex.Interop
 ```
 
-`NativeUtf8String` mirrors the pointer-and-length layout and provides `Length`, `AsSpan()`, and `GetString()`. `GetString()` copies and decodes the bytes; `AsSpan()` reads the native memory without copying. Both require the native storage to remain valid for the duration of the read. The default value represents an absent string, and invalid UTF-8 is decoded using .NET's replacement-character behavior.
-
-The type is an ABI value, not an owner. A native binding may marshal an `emex_utf8_string` field into `NativeUtf8String`, but must not retain or read it after the native owner invalidates the memory.
+`NativeUtf8String` represents the pointer-and-length UTF-8 type. `NativeString` represents the encoding-aware string and its metadata. Both provide `AsSpan()` for reading bytes without copying and `GetString()` for decoding into managed storage. The native memory must remain valid while a span is being read. `GetString()` returns `null` for an absent value; `ToString()` treats absence as an empty string.
 
 ## Build and test
 
-Requirements:
+Requirements: CMake 4.3.1+, C11 and C++23 compilers, and the .NET 10 SDK. The first native test build fetches Unity and GoogleTest.
 
-- CMake 4.3.1 or newer.
-- A C11 and C++23 compiler supported by CMake.
-- .NET 10 SDK for managed tests.
-- Network access on the first native-test build to fetch GoogleTest.
-
-### Native tests
-
-From the repository root:
+From the repository root, configure and run the native tests:
 
 ```sh
 cmake --preset default
 cmake --build --preset run-native-tests
 ```
 
-The native test suite includes C and C++ checks for ABI layout, byte lengths, embedded NULs, empty/absent values, and the C++ borrowing helpers.
-
-### Managed unit tests
+To build the native package, package smoke tests, native tests, and the managed interop fixture together:
 
 ```sh
-dotnet restore OverEngineered.Emex.Interop.slnx
+cmake --build --preset build_package_and_test
+```
+
+Run the managed unit tests with:
+
+```sh
 dotnet test tests/managed/OverEngineered.Emex.Interop.Tests/OverEngineered.Emex.Interop.Tests.csproj --configuration Release
 ```
 
-### Package the managed library
+The E2E tests use the fixture produced by `build_package_and_test`:
 
-Create a NuGet package from the repository root:
+```sh
+dotnet test tests/interop/managed/OverEngineered.Emex.Interop.E2E.Tests.csproj --configuration Release
+```
+
+The E2E suite checks the C ABI across native C++, the exported C interface, and C#, including encoding, byte lengths, metadata, absent and empty values, and embedded NULs.
+
+## Release
+
+The managed package can be built locally with:
 
 ```sh
 dotnet pack src/managed/OverEngineered.Emex.Interop/OverEngineered.Emex.Interop.csproj --configuration Release --output artifacts/nuget
 ```
 
-The package contains the managed assembly and this README. Create a version tag to select release workflows: `v0.1.0` runs both native and managed releases, `native-v0.1.0` runs only the native release, and `managed-v0.1.0` runs only the NuGet release. Each publishes version `0.1.0`. NuGet publishing uses Trusted Publishing; configure the NuGet policy for `.github/workflows/managed-release.yml` and add the repository Actions secret `NUGET_USER` with your NuGet.org username.
-
-### C/C++/C# end-to-end tests
-
-The E2E test project loads a native fixture that exposes C ABI contracts for managed consumption. Build that fixture first, then run the managed E2E project:
-
-```sh
-cmake -S tests/interop -B artifacts/interop-test-fixtures -DCMAKE_BUILD_TYPE=Release
-cmake --build artifacts/interop-test-fixtures --config Release
-dotnet test tests/interop/managed/OverEngineered.Emex.Interop.E2E.Tests.csproj --configuration Release
-```
-
-The E2E cases exercise the ABI from C++ through the exported C interface into C#, including UTF-8 byte lengths, embedded NULs, absent versus empty strings, Unicode edge cases, malformed UTF-8 decoding, and C++-owned storage exposed as a borrowed view.
+Release workflows run from version tags based on `VERSION` (currently `0.1.1`): `v0.1.1` publishes both packages, `native-v0.1.1` publishes the native package, and `managed-v0.1.1` publishes the NuGet package. The managed release uses NuGet Trusted Publishing; its workflow also requires the `NUGET_USER` repository secret.

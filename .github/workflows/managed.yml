@@ -8,6 +8,7 @@ on:
       - "VERSION"
       - "tests/managed/**"
       - "tests/interop/**"
+      - "tests/integration/**"
       - "*.props"
       - "*.targets"
       - "*.json"
