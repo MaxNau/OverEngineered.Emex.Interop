@@ -110,4 +110,4 @@ The managed package can be built locally with:
 dotnet pack src/managed/OverEngineered.Emex.Interop/OverEngineered.Emex.Interop.csproj --configuration Release --output artifacts/nuget
 ```
 
-Release workflows run from version tags based on `VERSION` (currently `0.1.1`): `v0.1.1` publishes both packages, `native-v0.1.1` publishes the native package, and `managed-v0.1.1` publishes the NuGet package. The managed release uses NuGet Trusted Publishing; its workflow also requires the `NUGET_USER` repository secret.
+Release workflows run from version tags based on `VERSION` (currently `0.2.0`): `v0.2.0` publishes both packages, `native-v0.2.0` publishes the native package, and `managed-v0.2.0` publishes the NuGet package. The managed release uses NuGet Trusted Publishing; its workflow also requires the `NUGET_USER` repository secret.
