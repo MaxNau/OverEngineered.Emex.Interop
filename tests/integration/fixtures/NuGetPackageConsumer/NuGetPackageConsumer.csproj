@@ -9,7 +9,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="OverEngineered.Emex.Interop" Version="$(Version)" Condition="'$(UsePackedNuGetPackage)' == 'true'" />
+    <PackageReference Include="OverEngineered.Emex.Interop" Version="$(Version)" />
   </ItemGroup>
 
 </Project>
