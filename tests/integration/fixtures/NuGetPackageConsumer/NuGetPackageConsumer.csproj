@@ -6,7 +6,16 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <_LocalPackageFeed>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\..\..\..\artifacts\managed\NuGetPackageConsumer\package-feed'))</_LocalPackageFeed>
+    <_LibraryProject>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\..\..\..\src\managed\OverEngineered.Emex.Interop\OverEngineered.Emex.Interop.csproj'))</_LibraryProject>
+    <RestoreAdditionalProjectSources Condition="'$(UsePackedNuGetPackage)' != 'true'">$(RestoreAdditionalProjectSources);$(_LocalPackageFeed)</RestoreAdditionalProjectSources>
+    <RestoreForce>true</RestoreForce>
   </PropertyGroup>
+
+  <Target Name="PackLibraryForNuGetPackageConsumerRestore" BeforeTargets="_GenerateProjectRestoreGraph" Condition="'$(UsePackedNuGetPackage)' != 'true'">
+    <MakeDir Directories="$(_LocalPackageFeed)" />
+    <Exec Command="dotnet pack &quot;$(_LibraryProject)&quot; --configuration Release --output &quot;$(_LocalPackageFeed)&quot;" />
+  </Target>
 
   <ItemGroup>
     <PackageReference Include="OverEngineered.Emex.Interop" Version="$(Version)" />

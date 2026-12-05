@@ -11,7 +11,7 @@ if (!metadata.IsValid || metadata.Encoding != NativeStringEncoding.Utf16)
 unsafe
 {
     var value = new NativeString(null, 0, metadata);
-    if (!value.IsNull || !value.IsEmpty || value.GetString() is not null)
+    if (!value.IsAbsent || !value.IsEmpty || value.GetString() is not null)
     {
         return 2;
     }
