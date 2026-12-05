@@ -6,7 +6,7 @@
 #include <type_traits>
 #include <utility>
 
-#include <emex/interop/string.hpp>
+#include <emex/interop/strings/utf8_string.hpp>
 
 namespace
 {

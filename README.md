@@ -10,7 +10,7 @@ The ABI is defined in:
 
 - `include/emex/interop/string.h` — `emex_utf8_string`, `emex_string`, and `emex_string32`.
 - `include/emex/interop/string_metadata.h` — encoding and ownership values and the `emex_string` metadata layout.
-- `include/emex/interop/string.hpp` — C++ helpers for borrowing UTF-8 strings.
+- `src/bindings/cpp/strings/include/emex/interop/strings/utf8_string.hpp` — C++ helpers for borrowing UTF-8 strings.
 - `src/bindings/cpp/strings/include/emex/interop/strings/` — C++ `BorrowedNativeString` and `NativeString` helpers.
 
 The C metadata header is the source of truth for the managed encoding values and metadata field positions. A source generator reads it while building the library. The generated definitions are compiled into the .NET assembly; NuGet consumers do not need the header or generator. Native headers are distributed separately in the native package.
@@ -44,7 +44,7 @@ C++ can create a borrowed UTF-8 view:
 
 ```cpp
 #include <string>
-#include <emex/interop/string.hpp>
+#include <emex/interop/strings/utf8_string.hpp>
 
 const std::string name = "Ada";
 const emex_utf8_string value = emex::interop::BorrowUtf8String(name);

@@ -1,6 +1,6 @@
 #include "native_contract_abi.h"
 
-#include <emex/interop/string.hpp>
+#include <emex/interop/strings/utf8_string.hpp>
 
 #include <string>
 

@@ -1,13 +1,13 @@
 # C++ string helpers
 
-The C++ headers provide two ways to pass existing string storage through the C ABI: a UTF-8 helper in `string.hpp`, and the encoding-aware `BorrowedNativeString` and `NativeString` types.
+The C++ headers provide two ways to pass existing string storage through the C ABI: a UTF-8 helper in `utf8_string.hpp`, and the encoding-aware `BorrowedNativeString` and `NativeString` types.
 
 ## Headers and CMake
 
 For the UTF-8 helper:
 
 ```cpp
-#include <emex/interop/string.hpp>
+#include <emex/interop/strings/utf8_string.hpp>
 ```
 
 For the encoding-aware types:
@@ -30,7 +30,7 @@ target_link_libraries(my_target PRIVATE OverEngineered::Emex::Cpp::Strings)
 
 ```cpp
 #include <string>
-#include <emex/interop/string.hpp>
+#include <emex/interop/strings/utf8_string.hpp>
 
 const std::string name = "Ada";
 const emex_utf8_string value = emex::interop::BorrowUtf8String(name);

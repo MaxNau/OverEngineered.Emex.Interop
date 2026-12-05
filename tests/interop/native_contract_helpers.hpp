@@ -1,6 +1,6 @@
 #pragma once
 
-#include <emex/interop/string.hpp>
+#include <emex/interop/strings/utf8_string.hpp>
 
 #include <concepts>
 #include <type_traits>

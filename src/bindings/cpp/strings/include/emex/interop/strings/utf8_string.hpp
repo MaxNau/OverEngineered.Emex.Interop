@@ -22,7 +22,8 @@ namespace emex::interop
     }
 
     // Rejects temporary strings at compile time.
+    // const&& so that const temporaries are rejected too.
     template<typename Char, typename Traits, typename Allocator>
     emex_utf8_string BorrowUtf8String(
-        std::basic_string<Char, Traits, Allocator>&&) = delete;
+        const std::basic_string<Char, Traits, Allocator>&&) = delete;
 }

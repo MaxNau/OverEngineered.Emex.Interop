@@ -13,6 +13,7 @@ add_library(emex_interop_test_fixtures SHARED
 target_include_directories(emex_interop_test_fixtures
     PRIVATE
         "${EMEX_ROOT_DIR}/include"
+        "${EMEX_ROOT_DIR}/src/bindings/cpp/strings/include"
         "${CMAKE_CURRENT_SOURCE_DIR}"
 )
 

@@ -51,6 +51,16 @@ set_target_properties(package_smoke_test_cpp PROPERTIES
     CXX_EXTENSIONS OFF
 )
 
+add_executable(c_package_contents_test
+    package_contents_test.cpp
+)
+
+set_target_properties(c_package_contents_test PROPERTIES
+    CXX_STANDARD 23
+    CXX_STANDARD_REQUIRED ON
+    CXX_EXTENSIONS OFF
+)
+
 if(BUILD_TESTING)
     add_test(
         NAME package_smoke_test_c
@@ -60,5 +70,10 @@ if(BUILD_TESTING)
     add_test(
         NAME package_smoke_test_cpp
         COMMAND package_smoke_test_cpp
+    )
+
+    add_test(
+        NAME c_package_contents
+        COMMAND c_package_contents_test "${EMEX_PACKAGE_DIR}/c"
     )
 endif()
