@@ -66,8 +66,10 @@ public readonly unsafe struct NativeString
         _metadata = metadata;
     }
 
-    /// <summary>Gets whether the string is absent.</summary>
-    public bool IsNull => _data is null;
+    /// <summary>
+    /// Gets whether the string is absent: no data and zero length, as defined by <c>emex_string</c>.
+    /// </summary>
+    public bool IsAbsent => _data is null && _length == 0;
 
     /// <summary>Gets whether the string has no bytes, including when absent.</summary>
     public bool IsEmpty => _length == 0;
@@ -121,7 +123,7 @@ public readonly unsafe struct NativeString
     {
         EnsureReadable();
 
-        return IsNull ? null : NativeStringDecoder.Decode(Bytes(), Encoding);
+        return IsAbsent ? null : NativeStringDecoder.Decode(Bytes(), Encoding);
     }
 
     /// <summary>

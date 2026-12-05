@@ -67,7 +67,7 @@ public sealed class NativeStringTests
     public async Task NativeString_AbsentIsNullAndUnknownEncodingIsRejected()
     {
         var absent = default(NativeString);
-        await Assert.That(absent.IsNull).IsTrue();
+        await Assert.That(absent.IsAbsent).IsTrue();
         await Assert.That(absent.GetString()).IsNull();
 
         await Assert.That(CreateWithUnsupportedEncoding)
