@@ -47,7 +47,7 @@ namespace
     {
         const NativeString value{ BorrowedNativeString{ "" } };
 
-        EXPECT_TRUE(value.Empty());
+        EXPECT_TRUE(value.IsEmpty());
         EXPECT_FALSE(value.IsAbsent());
     }
 

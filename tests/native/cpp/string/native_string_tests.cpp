@@ -27,7 +27,7 @@ namespace
         const NativeString value;
 
         EXPECT_TRUE(value.IsAbsent());
-        EXPECT_TRUE(value.Empty());
+        EXPECT_TRUE(value.IsEmpty());
         EXPECT_FALSE(value.OwnsStorage());
 
         const auto view = value.View();
@@ -48,7 +48,7 @@ namespace
         EXPECT_EQ(view.length, text.size());
         EXPECT_FALSE(value.OwnsStorage());
         EXPECT_FALSE(value.IsAbsent());
-        EXPECT_FALSE(value.Empty());
+        EXPECT_FALSE(value.IsEmpty());
     }
 
     TEST(NativeStringConstruction, ConstructionFromString)
@@ -70,7 +70,7 @@ namespace
 
         const NativeString value{ borrowed };
 
-        EXPECT_TRUE(value.Empty());
+        EXPECT_TRUE(value.IsEmpty());
         EXPECT_FALSE(value.IsAbsent());
         EXPECT_NE(value.View().data, nullptr);
     }
@@ -99,7 +99,7 @@ namespace
         const NativeString copy{ original };
 
         EXPECT_TRUE(copy.IsAbsent());
-        EXPECT_TRUE(copy.Empty());
+        EXPECT_TRUE(copy.IsEmpty());
         EXPECT_FALSE(copy.OwnsStorage());
     }
 
@@ -144,7 +144,7 @@ namespace
         destination = absent;
 
         EXPECT_TRUE(destination.IsAbsent());
-        EXPECT_TRUE(destination.Empty());
+        EXPECT_TRUE(destination.IsEmpty());
         EXPECT_FALSE(destination.OwnsStorage());
     }
 
@@ -183,7 +183,7 @@ namespace
         value = value;
 
         EXPECT_TRUE(value.IsAbsent());
-        EXPECT_TRUE(value.Empty());
+        EXPECT_TRUE(value.IsEmpty());
     }
 
     // ============================================================
@@ -202,7 +202,7 @@ namespace
         EXPECT_EQ(moved.View().length, text.size());
 
         EXPECT_TRUE(original.IsAbsent());
-        EXPECT_TRUE(original.Empty());
+        EXPECT_TRUE(original.IsEmpty());
         EXPECT_FALSE(original.OwnsStorage());
     }
 
@@ -310,7 +310,7 @@ namespace
 
         value = BorrowedNativeString{ text };
 
-        EXPECT_TRUE(value.Empty());
+        EXPECT_TRUE(value.IsEmpty());
         EXPECT_FALSE(value.IsAbsent());
     }
 
@@ -322,7 +322,7 @@ namespace
         value = BorrowedNativeString{};
 
         EXPECT_TRUE(value.IsAbsent());
-        EXPECT_TRUE(value.Empty());
+        EXPECT_TRUE(value.IsEmpty());
     }
 
     TEST(NativeStringBorrowedAssignment, RepeatedAssignment)
@@ -479,7 +479,7 @@ namespace
         const std::string text;
         const NativeString value{ BorrowedNativeString{ text } };
 
-        EXPECT_TRUE(value.Empty());
+        EXPECT_TRUE(value.IsEmpty());
         EXPECT_FALSE(value.IsAbsent());
     }
 
@@ -487,7 +487,7 @@ namespace
     {
         const NativeString value;
 
-        EXPECT_TRUE(value.Empty());
+        EXPECT_TRUE(value.IsEmpty());
         EXPECT_TRUE(value.IsAbsent());
     }
 
@@ -499,7 +499,7 @@ namespace
         NativeString moved{ std::move(original) };
 
         EXPECT_TRUE(original.IsAbsent());
-        EXPECT_TRUE(original.Empty());
+        EXPECT_TRUE(original.IsEmpty());
     }
 
     TEST(NativeStringState, EmptyStringRemainsPresentAfterCopy)
@@ -509,7 +509,7 @@ namespace
         const NativeString original{ BorrowedNativeString{ text } };
         const NativeString copy{ original };
 
-        EXPECT_TRUE(copy.Empty());
+        EXPECT_TRUE(copy.IsEmpty());
         EXPECT_FALSE(copy.IsAbsent());
     }
 

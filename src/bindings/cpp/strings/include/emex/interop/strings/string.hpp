@@ -13,8 +13,8 @@
 
 // C++ helpers for emex_string, with the same members and conventions
 // as the managed NativeString:
-// - IsNull is true for an absent string, and GetString returns nullopt
-//   for it, where .NET returns null;
+// - IsAbsent is true for an absent string (data == NULL && length == 0),
+//   and GetString returns nullopt for it, where .NET returns null;
 // - IsEmpty is true for both empty and absent strings;
 // - ToString treats absent, invalid and unsupported strings as empty.
 // All inline and allocation-free, except GetString and ToString.
@@ -71,9 +71,9 @@ namespace emex::interop
     // Reading
     // ============================================================
 
-    [[nodiscard]] inline bool IsNull(const emex_string& value) noexcept
+    [[nodiscard]] inline bool IsAbsent(const emex_string& value) noexcept
     {
-        return value.data == nullptr;
+        return value.data == nullptr && value.length == 0;
     }
 
     // True for both empty and absent strings.
@@ -154,7 +154,7 @@ namespace emex::interop
     {
         assert(IsValid<Char>(value));
 
-        if (IsNull(value))
+        if (IsAbsent(value))
         {
             return std::nullopt;
         }

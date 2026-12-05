@@ -1,19 +1,30 @@
 #pragma once
 
 #include <emex/interop/string.h>
+#include <emex/interop/strings/string.hpp>
 #include <emex/interop/strings/borrowed_native_string.hpp>
 #include <emex/interop/strings/detail/encoding_traits.hpp>
+#include <emex/interop/strings/detail/string_metadata.hpp>
 #include <emex/interop/strings/detail/string_storage.hpp>
 
 #include <cassert>
+#include <cstddef>
+#include <optional>
+#include <span>
+#include <string>
+#include <string_view>
 #include <type_traits>
 #include <utility>
 
 namespace emex::interop
 {
-    // Holds either a borrowed view or a reference to shared storage.
+    // A borrowed string, or a reference to shared storage (owned and
+    // shared strings). The C++ counterpart of the managed NativeString;
+    // its members are the string.hpp functions applied to View().
+    //
     // While it holds storage, state_ is a private token, not a string:
-    // only View() may cross the ABI.
+    // only View() may cross the ABI. Never copy or cast a NativeString
+    // into an emex_string.
     class NativeString
     {
     public:
@@ -22,7 +33,7 @@ namespace emex::interop
         NativeString(const BorrowedNativeString& value) noexcept
             : state_(value.View())
         {
-            assert(detail::IsValidString(state_));
+            assert(interop::IsValid(state_));
         }
 
         ~NativeString()
@@ -70,7 +81,7 @@ namespace emex::interop
         {
             const emex_string next = value.View();
 
-            assert(detail::IsValidString(next));
+            assert(interop::IsValid(next));
 
             Release(state_);
             state_ = next;
@@ -93,17 +104,80 @@ namespace emex::interop
             return detail::IsStorageToken(state_);
         }
 
-        // True for both empty and absent strings.
-        [[nodiscard]] bool Empty() const noexcept
-        {
-            return View().length == 0;
-        }
-
         [[nodiscard]] bool IsAbsent() const noexcept
         {
-            const emex_string value = View();
+            return interop::IsAbsent(View());
+        }
 
-            return value.data == nullptr && value.length == 0;
+        // True for both empty and absent strings.
+        [[nodiscard]] bool IsEmpty() const noexcept
+        {
+            return interop::IsEmpty(View());
+        }
+
+        // Length in bytes, excluding any terminator.
+        [[nodiscard]] std::size_t Length() const noexcept
+        {
+            return interop::Length(View());
+        }
+
+        [[nodiscard]] StringMetadata Metadata() const noexcept
+        {
+            return interop::Metadata(View());
+        }
+
+        [[nodiscard]] StringEncoding Encoding() const noexcept
+        {
+            return interop::Encoding(View());
+        }
+
+        [[nodiscard]] StringOwnership Ownership() const noexcept
+        {
+            return interop::Ownership(View());
+        }
+
+        [[nodiscard]] bool IsNullTerminated() const noexcept
+        {
+            return interop::IsNullTerminated(View());
+        }
+
+        [[nodiscard]] bool IsValid() const noexcept
+        {
+            return interop::IsValid(View());
+        }
+
+        template<detail::SupportedStringUnit Char>
+        [[nodiscard]] bool IsValid() const noexcept
+        {
+            return interop::IsValid<Char>(View());
+        }
+
+        // Requires IsValid().
+        [[nodiscard]] std::span<const std::byte> AsSpan() const noexcept
+        {
+            return interop::AsSpan(View());
+        }
+
+        // Requires IsValid<Char>(). Valid while this NativeString is
+        // alive and unchanged.
+        template<detail::SupportedStringUnit Char>
+        [[nodiscard]] std::basic_string_view<Char> AsChars() const noexcept
+        {
+            return interop::AsChars<Char>(View());
+        }
+
+        // Requires IsValid<Char>(). nullopt when the string is absent.
+        template<detail::SupportedStringUnit Char>
+        [[nodiscard]] std::optional<std::basic_string<Char>> GetString() const
+        {
+            return interop::GetString<Char>(View());
+        }
+
+        // Treats absent, invalid and unsupported strings as empty.
+        template<detail::SupportedStringUnit Char>
+        [[nodiscard]] std::basic_string<Char> ToString() const
+        {
+            return interop::ToString<Char>(View());
         }
 
     private:
@@ -126,7 +200,6 @@ namespace emex::interop
         emex_string state_{};
     };
 
-    // Same size as emex_string, but never copy or cast one into the other.
     static_assert(sizeof(NativeString) == sizeof(emex_string));
     static_assert(std::is_nothrow_copy_constructible_v<NativeString>);
     static_assert(std::is_nothrow_move_constructible_v<NativeString>);

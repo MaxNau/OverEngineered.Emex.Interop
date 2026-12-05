@@ -1,6 +1,7 @@
 #pragma once
 
 #include <emex/interop/string.h>
+#include <emex/interop/strings/string.hpp>
 #include <emex/interop/strings/detail/encoding_traits.hpp>
 
 #include <string>
@@ -21,12 +22,7 @@ namespace emex::interop
         // Null-terminated string. nullptr yields an absent string.
         template<detail::SupportedStringUnit Char>
         BorrowedNativeString(const Char* value) noexcept
-            : value_(value != nullptr
-                ? detail::MakeStringView<Char>(
-                    value,
-                    std::char_traits<Char>::length(value),
-                    true)
-                : emex_string{})
+            : value_(interop::BorrowString(value))
         {
         }
 
@@ -35,9 +31,7 @@ namespace emex::interop
             typename Traits>
         BorrowedNativeString(
             std::basic_string_view<Char, Traits> value) noexcept
-            : value_(detail::MakeStringView<Char>(
-                value.data(),
-                value.size()))
+            : value_(interop::BorrowString(value))
         {
         }
 
@@ -47,10 +41,7 @@ namespace emex::interop
             typename Allocator>
         BorrowedNativeString(
             const std::basic_string<Char, Traits, Allocator>& value) noexcept
-            : value_(detail::MakeStringView<Char>(
-                value.data(),
-                value.size(),
-                true))
+            : value_(interop::BorrowString(value))
         {
         }
 
@@ -69,5 +60,6 @@ namespace emex::interop
     };
 
     static_assert(sizeof(BorrowedNativeString) == sizeof(emex_string));
+    static_assert(std::is_nothrow_copy_constructible_v<BorrowedNativeString>);
     static_assert(std::is_trivially_copyable_v<BorrowedNativeString>);
 }
