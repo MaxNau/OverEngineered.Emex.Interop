@@ -47,6 +47,7 @@ include("${CMAKE_CURRENT_LIST_DIR}/NativeTests.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/InteropFixtures.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/CPackageSmokeTests.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/CppPackageSmokeTests.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/Benchmarks.cmake")
 
 # Build, package and test everything
 

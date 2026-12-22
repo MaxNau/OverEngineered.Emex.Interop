@@ -21,6 +21,19 @@ namespace emex::interop::detail
     static_assert((StorageTokenBit& EMEX_STRING_RESERVED_MASK) == StorageTokenBit,
         "The storage token bit must be a reserved metadata bit.");
 
+    // Added: private marker for "the characters are inside the state".
+    // Same rules as StorageTokenBit. Used by the inline (SSO) model.
+    inline constexpr std::uint64_t InlineBit = UINT64_C(1) << 12;
+
+    // Added: every private marker a state can carry.
+    inline constexpr std::uint64_t PrivateBits = StorageTokenBit | InlineBit;
+
+    static_assert((PrivateBits& EMEX_STRING_RESERVED_MASK) == PrivateBits,
+        "The private state bits must be reserved metadata bits.");
+
+    static_assert((StorageTokenBit& InlineBit) == 0,
+        "The private state bits must be distinct.");
+
     class StringStorage;
 
     struct StringStorageOperations
@@ -148,6 +161,13 @@ namespace emex::interop::detail
             (value.metadata & StorageTokenBit) != 0;
     }
 
+    // Added: the state holds its characters itself.
+    [[nodiscard]] inline bool IsInline(
+        const emex_string& value) noexcept
+    {
+        return (value.metadata & InlineBit) != 0;
+    }
+
     [[nodiscard]] inline StringStorage* GetStorage(
         const emex_string& token) noexcept
     {
@@ -172,4 +192,49 @@ namespace emex::interop::detail
             storage->ReleaseReference();
         }
     }
+
+    // Atomic reference count for the single-block and inline
+    // models, created with a count of 1.
+    class StringRefCount
+    {
+    public:
+        StringRefCount() noexcept = default;
+
+        StringRefCount(const StringRefCount&) = delete;
+        StringRefCount& operator=(const StringRefCount&) = delete;
+
+        void Retain() noexcept
+        {
+            [[maybe_unused]] const std::size_t previous =
+                count_.fetch_add(1, std::memory_order_relaxed);
+
+            assert(previous != 0);
+        }
+
+        // Drops one reference. Returns true when it was the last one,
+        // and the caller must destroy the string.
+        [[nodiscard]] bool Release() noexcept
+        {
+            // Only a reference holder can add a reference, so when this
+            // is the only one nobody can race the destruction, and the
+            // atomic read-modify-write is skipped. The acquire load
+            // pairs with the release of the previous holders.
+            if (count_.load(std::memory_order_acquire) == 1)
+            {
+                return true;
+            }
+
+            const std::size_t previous =
+                count_.fetch_sub(1, std::memory_order_acq_rel);
+
+            assert(previous != 0);
+
+            return previous == 1;
+        }
+
+    private:
+        std::atomic<std::size_t> count_{ 1 };
+    };
+
+    static_assert(sizeof(StringRefCount) == sizeof(std::size_t));
 }

@@ -125,6 +125,12 @@
       "configurePreset": "release",
       "configuration": "Release",
       "targets": [ "run_cpp_package_smoke_tests" ]
+    },
+    {
+      "name": "release-string-benchmarks",
+      "configurePreset": "release",
+      "configuration": "Release",
+      "targets": [ "run_string_benchmarks" ]
     }
   ]
 }
