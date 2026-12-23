@@ -3,10 +3,14 @@ include(FetchContent)
 FetchContent_Declare(
     unity
     GIT_REPOSITORY https://github.com/ThrowTheSwitch/Unity.git
-    GIT_TAG v2.6.1
+    GIT_TAG v2.7.0
 )
 
 FetchContent_MakeAvailable(unity)
+
+target_compile_options(unity PRIVATE
+    $<$<C_COMPILER_ID:Clang>:-Wno-error>
+)
 
 file(GLOB_RECURSE EMEX_C_TEST_SOURCES CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/*.c"
@@ -19,7 +23,7 @@ add_executable(emex_interop_string_c_test
 target_link_libraries(emex_interop_string_c_test
     PRIVATE
         OverEngineered::Emex::Interop
-        unity::framework
+        unity
 )
 
 set_target_properties(emex_interop_string_c_test PROPERTIES
