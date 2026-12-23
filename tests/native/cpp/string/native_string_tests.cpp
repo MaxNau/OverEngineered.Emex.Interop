@@ -1879,7 +1879,6 @@ namespace
         ExpectValue(third, expected);
     }
 
-
     // Deterministic randomized operation sequences. These exercise combinations
     // of construction, replacement, copy, move, and destruction rather than
     // testing each operation only in isolation.
@@ -1954,12 +1953,22 @@ namespace
                 const auto destination = nextIndex();
                 const auto source = nextIndex();
 
-                SCOPED_TRACE(seed);
-                SCOPED_TRACE(operation);
-                SCOPED_TRACE(destination);
-                SCOPED_TRACE(source);
+                SCOPED_TRACE("Randomized state transition:");
+                SCOPED_TRACE("Seed: " + std::to_string(seed));
+                SCOPED_TRACE("Operation index: " + std::to_string(operation));
+                SCOPED_TRACE("Destination slot: " + std::to_string(destination));
+                SCOPED_TRACE("Source slot: " + std::to_string(source));
 
-                switch (random() % 5)
+                const auto action = random() % 5;
+
+                SCOPED_TRACE("Operation: " + std::string(
+                    action == 0 ? "Create owned string" :
+                    action == 1 ? "Copy-assign source into destination" :
+                    action == 2 ? "Move-assign source into destination" :
+                    action == 3 ? "Copy-construct temporary from source" :
+                    "Move-construct temporary and move it back"));
+
+                switch (action)
                 {
                 case 0:
                 {
@@ -2061,8 +2070,6 @@ namespace
     {
         VerifyRandomizedStateTransitions<char32_t>(0x8A51D3CAULL);
     }
-
-
 
     template<typename Char>
     void VerifyVectorRelocation()

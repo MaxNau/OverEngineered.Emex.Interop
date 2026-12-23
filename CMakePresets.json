@@ -27,110 +27,92 @@
   ],
   "buildPresets": [
     {
-      "name": "build_package_and_test",
+      "name": "build-package-and-test",
       "configurePreset": "default",
-      "configuration": "Debug",
-      "targets": [ "build_package_and_test" ]
+      "targets": ["build_package_and_test"]
     },
     {
       "name": "native",
       "configurePreset": "default",
-      "configuration": "Debug",
-      "targets": [ "build_native_tests" ]
+      "targets": ["build_native_tests"]
     },
     {
       "name": "interop-fixture",
       "configurePreset": "default",
-      "configuration": "Debug",
-      "targets": [ "build_interop_test_fixtures" ]
+      "targets": ["build_interop_test_fixtures"]
     },
     {
       "name": "package-smoke",
       "configurePreset": "default",
-      "configuration": "Debug",
-      "targets": [ "build_package_smoke_tests" ]
+      "targets": ["build_package_smoke_tests"]
     },
     {
       "name": "package",
       "configurePreset": "default",
-      "configuration": "Debug",
-      "targets": [ "prepare_native_package" ]
+      "targets": ["prepare_native_package"]
     },
     {
       "name": "run-native-tests",
       "configurePreset": "default",
-      "configuration": "Debug",
-      "targets": [ "run_native_tests" ]
+      "targets": ["run_native_tests"]
     },
     {
       "name": "run-package-smoke-tests",
       "configurePreset": "default",
-      "configuration": "Debug",
-      "targets": [ "run_package_smoke_tests" ]
+      "targets": ["run_package_smoke_tests"]
     },
     {
       "name": "build",
-      "configurePreset": "default",
-      "configuration": "Debug"
+      "configurePreset": "default"
     },
     {
       "name": "build-release",
-      "configurePreset": "release",
-      "configuration": "Release"
+      "configurePreset": "release"
     },
     {
       "name": "release-run-native-tests",
       "configurePreset": "release",
-      "configuration": "Release",
-      "targets": [ "run_native_tests" ]
+      "targets": ["run_native_tests"]
     },
     {
       "name": "release-run-package-smoke-tests",
       "configurePreset": "release",
-      "configuration": "Release",
-      "targets": [ "run_package_smoke_tests" ]
+      "targets": ["run_package_smoke_tests"]
     },
     {
       "name": "release",
       "configurePreset": "release",
-      "configuration": "Release",
-      "targets": [ "build_native_tests" ]
+      "targets": ["build_native_tests"]
     },
     {
       "name": "release-interop-fixture",
       "configurePreset": "release",
-      "configuration": "Release",
-      "targets": [ "build_interop_test_fixtures" ]
+      "targets": ["build_interop_test_fixtures"]
     },
     {
-      "name": "release-build_package_and_test",
+      "name": "release-build-package-and-test",
       "configurePreset": "release",
-      "configuration": "Release",
-      "targets": [ "build_package_and_test" ]
+      "targets": ["build_package_and_test"]
     },
     {
       "name": "release-package",
       "configurePreset": "release",
-      "configuration": "Release",
-      "targets": [ "prepare_native_package" ]
+      "targets": ["prepare_native_package"]
     },
     {
       "name": "cpp-package-smoke",
       "configurePreset": "default",
-      "configuration": "Debug",
-      "targets": [ "run_cpp_package_smoke_tests" ]
+      "targets": ["run_cpp_package_smoke_tests"]
     },
     {
       "name": "release-cpp-package-smoke",
       "configurePreset": "release",
-      "configuration": "Release",
-      "targets": [ "run_cpp_package_smoke_tests" ]
+      "targets": ["run_cpp_package_smoke_tests"]
     },
     {
       "name": "release-string-benchmarks",
       "configurePreset": "release",
-      "configuration": "Release",
-      "targets": [ "run_string_benchmarks" ]
+      "targets": ["run_string_benchmarks"]
     }
   ]
 }

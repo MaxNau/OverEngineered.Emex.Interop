@@ -10,6 +10,8 @@ project(OverEngineered.Emex.Interop
     LANGUAGES C CXX
 )
 
+enable_testing()
+
 set(EMEX_C_INCLUDE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/include")
 set(EMEX_CPP_INCLUDE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/src/bindings/cpp/strings/include")
 set(EMEX_ABI_INCLUDE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/include")

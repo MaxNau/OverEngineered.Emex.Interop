@@ -128,7 +128,13 @@ namespace emex::interop::detail
                     Release(state_);
                 }
 
-                state_ = std::exchange(other.state_, emex_string{});
+                state_.data = other.state_.data;
+                state_.length = other.state_.length;
+                state_.metadata = other.state_.metadata;
+
+                other.state_.data = nullptr;
+                other.state_.length = 0;
+                other.state_.metadata = 0;
             }
 
             return *this;

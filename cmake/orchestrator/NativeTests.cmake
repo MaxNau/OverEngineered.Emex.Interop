@@ -1,18 +1,6 @@
-ExternalProject_Add(build_native_tests
-    EXCLUDE_FROM_ALL TRUE
-
-    SOURCE_DIR "${EMEX_ROOT_DIR}/tests/native"
-    BINARY_DIR "${NATIVE_BINARY_DIR}"
-
-    CMAKE_GENERATOR "${CMAKE_GENERATOR}"
-
-    CMAKE_ARGS
-        ${EMEX_COMMON_ARGS}
-        "-DEMEX_LIBRARY_DIR=${EMEX_ROOT_DIR}"
-
-    BUILD_ALWAYS TRUE
-
-    INSTALL_COMMAND ""
+add_subdirectory(
+    "${EMEX_ROOT_DIR}/tests/native"
+    "${NATIVE_BINARY_DIR}"
 )
 
 add_custom_target(run_native_tests
@@ -26,4 +14,8 @@ add_custom_target(run_native_tests
     VERBATIM
 )
 
-add_dependencies(run_native_tests build_native_tests)
+add_dependencies(
+    run_native_tests
+    emex_interop_string_c_test
+    emex_interop_string_cpp_test
+)
