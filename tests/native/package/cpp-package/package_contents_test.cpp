@@ -24,12 +24,18 @@ int main(int argc, char* argv[])
         "include/emex/interop/string_metadata.h",
         "include/emex/interop/version.h",
         "include/emex/interop/strings/borrowed_native_string.hpp",
+        "include/emex/interop/strings/config.hpp",
         "include/emex/interop/strings/native_string.hpp",
+        "include/emex/interop/strings/owned_native_string.hpp",
         "include/emex/interop/strings/string.hpp",
         "include/emex/interop/strings/utf8_string.hpp",
         "include/emex/interop/strings/detail/encoding_traits.hpp",
         "include/emex/interop/strings/detail/string_metadata.hpp",
+        "include/emex/interop/strings/detail/string_state.hpp",
         "include/emex/interop/strings/detail/string_storage.hpp",
+        "include/emex/interop/strings/detail/storage/single_block_storage.hpp",
+        "include/emex/interop/strings/detail/storage/sso_storage.hpp",
+        "include/emex/interop/strings/detail/storage/std_string_storage.hpp",
     };
 
     std::set<std::string> actual;
