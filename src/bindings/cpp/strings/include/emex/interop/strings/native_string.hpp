@@ -64,6 +64,51 @@ namespace emex::interop
             return NativeString{ value };
         }
 
+        // A string that holds its own characters, in the same encoding.
+        //
+        // An owned string is returned as it is: inline characters are copied
+        // as bits and shared storage is retained, so nothing is allocated.
+        // A borrowed string is copied once into owned storage, so the result
+        // does not depend on the source. An absent string stays absent.
+        // May throw std::bad_alloc, only for a borrowed string that does not
+        // fit inline.
+        [[nodiscard]] NativeString Copy() const
+        {
+            if (state_.HoldsStorage())
+            {
+                return *this;
+            }
+
+            const emex_string view = state_.View();
+
+            if (interop::IsAbsent(view))
+            {
+                return NativeString{};
+            }
+
+            switch (interop::Encoding(view))
+            {
+            case StringEncoding::Utf8:
+                return NativeString{ detail::StringState::Own<char>(
+                    static_cast<const char*>(view.data),
+                    view.length / sizeof(char)) };
+
+            case StringEncoding::Utf16:
+                return NativeString{ detail::StringState::Own<char16_t>(
+                    static_cast<const char16_t*>(view.data),
+                    view.length / sizeof(char16_t)) };
+
+            case StringEncoding::Utf32:
+                return NativeString{ detail::StringState::Own<char32_t>(
+                    static_cast<const char32_t*>(view.data),
+                    view.length / sizeof(char32_t)) };
+            }
+
+            assert(false && "The string has an undefined encoding.");
+
+            return NativeString{};
+        }
+
         [[nodiscard]] emex_string View() const noexcept
         {
             return state_.View();
@@ -146,6 +191,11 @@ namespace emex::interop
     private:
         explicit NativeString(const emex_string& value) noexcept
             : state_(value)
+        {
+        }
+
+        explicit NativeString(detail::StringState&& state) noexcept
+            : state_(std::move(state))
         {
         }
 
