@@ -55,6 +55,15 @@ namespace emex::interop
             return *this;
         }
 
+        // Wraps a string received over the ABI, whatever its encoding. The string
+        // must be borrowed and must outlive every use of the result.
+        [[nodiscard]] static NativeString Borrow(const emex_string& value) noexcept
+        {
+            assert(interop::IsValid(value));
+
+            return NativeString{ value };
+        }
+
         [[nodiscard]] emex_string View() const noexcept
         {
             return state_.View();
@@ -135,6 +144,11 @@ namespace emex::interop
         }
 
     private:
+        explicit NativeString(const emex_string& value) noexcept
+            : state_(value)
+        {
+        }
+
         detail::StringState state_;
     };
 
